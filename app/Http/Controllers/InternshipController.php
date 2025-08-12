@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Internship;
 use App\Models\Application;
 use App\Models\Category;
+use App\Services\PopularSearchService;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\ApplicationStatusMail;
 
 
 class InternshipController extends Controller
@@ -48,46 +51,131 @@ class InternshipController extends Controller
     {
         return view('home');
     }
+
+    
+
+ // In App/Http/Controllers/InternshipController.php
+
+ protected $popularSearchService;
+
+    // Make sure you have the constructor to inject the service
+    public function __construct(PopularSearchService $popularSearchService)
+    {
+        $this->popularSearchService = $popularSearchService;
+    }
+
+    public function showWelcome(Request $request)
+    {
+        // Log the search if a query exists
+        if ($request->filled('query')) {
+            $this->popularSearchService->logSearch($request->input('query'));
+            
+            $query = Internship::query();
+            $searchTerm = '%' . $request->input('query') . '%';
+            $query->where(function($subQuery) use ($searchTerm) {
+                $subQuery->where('title', 'like', $searchTerm)
+                         ->orWhere('company_name', 'like', $searchTerm)
+                         ->orWhere('short_description', 'like', $searchTerm);
+            });
+            $internships = $query->orderBy('created_at', 'desc')->paginate(8)->appends($request->all());
+
+        } else {
+            // Otherwise, get the latest internships
+            $internships = Internship::latest()->paginate(8);
+        }
+
+        // --- THIS IS THE FIX ---
+        // Fetch the popular searches from our service
+        $popularSearches = $this->popularSearchService->getPopularSearches();
+
+        // Pass BOTH variables to the view
+        return view('welcome', [
+            'internships' => $internships,
+            'popularSearches' => $popularSearches
+        ]);
+    }
+
+
     //
     public function create()
     {
         $categories = Internship::all(); // Adjust the model name to your actual category model
         return view('admin.form', compact('categories'));
     }
-    //VIEW ALL INTERNSHIPS FOR USERS
-    public function searchInternships(Request $request)
-    {
-        // Fetch filter options dynamically from the database
-        $locations = Internship::select('location')->distinct()->pluck('location');
-        $workTypes = Internship::select('work_type')->distinct()->pluck('work_type');
-        $jobTypes = Internship::select('job_type')->distinct()->pluck('job_type');
+   
+     public function searchInternships(Request $request)
+{
+    $jobTypes = Internship::select('job_type')->distinct()->pluck('job_type');
+    $workTypes = Internship::select('work_type')->distinct()->pluck('work_type');
 
-        // Apply filters based on user input
-        $query = Internship::query();
+    $query = Internship::query();
 
-        if ($request->filled('location')) {
-            $query->where('location', $request->location);
+    // Check if the request includes a 'saved' query parameter
+    if ($request->filled('saved')) {
+        if (Auth::check()) {
+            $savedInternshipIds = Auth::user()->savedInternships()->pluck('internships.id');
+            $query->whereIn('id', $savedInternshipIds);
+        } else {
+            // Redirect unauthenticated users to the login page
+            return redirect()->route('login');
         }
-
-        if ($request->filled('work_type')) {
-            $query->where('work_type', $request->work_type);
-        }
-
-        if ($request->filled('job_type')) {
-            $query->where('job_type', $request->job_type);
-        }
-
-        // Fetch internships based on filters
-        $internships = $query->get();
-
-        // Pass internships and filter options to the view
-        return view('internships', [
-            'internships' => $internships,
-            'locations' => $locations,
-            'workTypes' => $workTypes,
-            'jobTypes' => $jobTypes
-        ]);
     }
+    
+    // Existing functionality for other filters
+    $query->when($request->filled('job_types'), function ($q) use ($request) {
+        return $q->whereIn('job_type', $request->job_types);
+    });
+
+    $query->when($request->filled('work_types'), function ($q) use ($request) {
+        return $q->whereIn('work_type', $request->work_types);
+    });
+    
+    $sortBy = $request->input('sort_by', 'latest');
+
+    match ($sortBy) {
+        'oldest' => $query->orderBy('created_at', 'asc'),
+        'deadline' => $query->orderBy('deadline', 'asc'),
+        default => $query->orderBy('created_at', 'desc'),
+    };
+
+    $internships = $query->paginate(9);
+
+    // This line is required for the view to know which internships are saved
+    $savedInternshipIds = Auth::check() ? Auth::user()->savedInternships()->pluck('internships.id')->toArray() : [];
+    $savedInternshipsCount = Auth::check() ? Auth::user()->savedInternships()->count() : 0;
+    return view('internships', [
+        'internships' => $internships,
+        'jobTypes' => $jobTypes,
+        'workTypes' => $workTypes,
+        'savedInternshipIds' => $savedInternshipIds,
+        'savedInternshipsCount' => $savedInternshipsCount // This must be passed
+    ]);
+}
+
+
+
+// In App/Http/Controllers/InternshipController.php
+
+
+
+   
+public function toggleSave(Internship $internship)
+{
+    $user = Auth::user();
+    // toggle() attaches if not attached, and detaches if attached.
+    $result = $user->savedInternships()->toggle($internship->id);
+
+    // Check the 'attached' array to see if the record was just added.
+    $isSaved = count($result['attached']) > 0;
+
+    return response()->json([
+        'status' => $isSaved ? 'saved' : 'unsaved',
+        'is_saved' => $isSaved,
+    ]);
+}
+
+
+
     //FILTER THE INTERNSHIPS BY USERS    
 
     // public function filter(Request $request)
@@ -126,7 +214,8 @@ class InternshipController extends Controller
 
 
     //VIEW INTERNSHIP DETAIL BY USERS
-    public function internshipMore($id)
+   
+        public function internshipMore($id)
     {
         $internship = Internship::findOrFail($id);
 
@@ -134,12 +223,26 @@ class InternshipController extends Controller
         $similarInternships = Internship::where('id', '!=', $id)
             ->where(function ($query) use ($internship) {
                 $query->where('company_name', $internship->company_name)
-                    ->orWhere('title', $internship->title);
+                    ->orWhere('title', 'like', '%' . $internship->title . '%');
             })
             ->limit(5)  // Limit the number of recommendations
             ->get();
-        return view('details', compact('internship', 'similarInternships'));
+
+        $hasApplied = false; // Default to false
+        
+        // Check if a user is authenticated
+        if (Auth::check()) {
+            $userId = Auth::id();
+            // Check if an application exists for this user and internship
+            $hasApplied = Application::where('user_id', $userId)
+                                     ->where('internship_id', $internship->id)
+                                     ->exists();
+        }
+
+        // Pass all the necessary data to the view
+        return view('details', compact('internship', 'similarInternships', 'hasApplied'));
     }
+    
 
     // VIEW INTERNSHIP DETAIL BY ADMIN
     public function internshipDetail($id)
@@ -220,7 +323,7 @@ class InternshipController extends Controller
             'salary' => 'nullable|string|max:100',
             'job_description' => 'required|string',
             'responsibilities' => 'required|string',
-            'category' => 'required|string',
+            // 'category' => 'required|string',
         ]);
 
         // Find the internship by ID
@@ -266,6 +369,8 @@ class InternshipController extends Controller
             $fileName = time() . '_' . $file->getClientOriginalName();
             $filePath = $file->storeAs('cvs', $fileName, 'public'); // Store in 'public/cvs' directory
 
+            
+
             // Store the application in the database
             Application::create([
                 'internship_id' => $internship->id,
@@ -309,11 +414,11 @@ class InternshipController extends Controller
         // Get the current authenticated admin
         $adminId = Auth::id();
 
-        // Get all internships posted by this admin
-        $internships = Internship::where('admin_id', $adminId)->get();
+        // Get all internship IDs posted by this admin
+        $internshipIds = Internship::where('admin_id', $adminId)->pluck('id');
 
-        // Get all applications for these internships
-        $query = Application::whereIn('internship_id', $internships->pluck('id'));
+        // Get all applications for these internships and eager load the related user and internship data
+        $query = Application::with('user', 'internship')->whereIn('internship_id', $internshipIds);
 
         // Handle sorting
         if ($request->has('sortBy')) {
@@ -323,12 +428,16 @@ class InternshipController extends Controller
             } elseif ($sortBy === 'created_at_asc') {
                 $query->orderBy('created_at', 'asc');
             }
+        } else {
+            // Default sort order if none is specified
+            $query->orderBy('created_at', 'desc');
         }
 
         $applications = $query->get();
 
         return view('admin.applicants', compact('applications'));
     }
+
 
     public function deleteApplication($id)
     {

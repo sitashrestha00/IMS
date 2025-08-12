@@ -31,7 +31,7 @@ class AuthenticatedSessionController extends Controller
         if (auth()->user()->role === 'admin') {
             return redirect()->route('admin.index');
         } else {
-            return redirect()->route('home');
+            return redirect()->route('search.internships');
         }
     }
 

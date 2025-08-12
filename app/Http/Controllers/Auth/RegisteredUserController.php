@@ -33,34 +33,29 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'array'], // Validate that roles are provided
-            'role.*' => ['in:admin,user'], // Ensure valid roles (admin or user)
+            // 'role' => ['array'], // Validate that roles are provided
+            // 'role.*' => ['in:admin,user'], // Ensure valid roles (admin or user)
         ]);
     
-        // Validate that only one role is selected
-        if (count($request->role) !== 1) {
-            return redirect()->back()->withErrors(['role' => 'You must select exactly one role.']);
-        }
+        // // Validate that only one role is selected
+        // if (count($request->role) !== 1) {
+        //     return redirect()->back()->withErrors(['role' => 'You must select exactly one role.']);
+        // }
     
-        $role = implode(',', $request->role);
+        // $role = implode(',', $request->role);
     
-        $user = User::create([
+       $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $role, // Save the selected role in the 'role' column
+            'role' => 'user', // Automatically assign the 'user' role
         ]);
-    
+
         event(new Registered($user));
-    
+
         Auth::login($user);
-    
-        // Redirect based on role
-        $roles = explode(',', $role);
-        if (in_array('admin', $roles)) {
-            return redirect()->route('admin.index');
-        }
-    
-        return redirect()->route('home');
+
+        // Redirect all newly registered users to the user's home page
+        return redirect()->route('search.internships');
     }
 }

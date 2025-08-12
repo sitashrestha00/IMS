@@ -50,4 +50,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Internship::class, 'admin_id');
     }
+
+    public function savedInternships()
+{
+    return $this->belongsToMany(Internship::class, 'saved_internships');
+}
 }

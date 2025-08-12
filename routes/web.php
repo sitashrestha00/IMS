@@ -9,9 +9,9 @@ use App\Models\Internship;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('welcome'); 
 })->name('dashboard');
-
+Route::get('/', [InternshipController::class, 'showWelcome'])->name('dashboard');
 // Route::get('/home', function () {
 //     return view('home');
 // })->middleware(['auth', 'verified'])->name('dashboard');
@@ -27,6 +27,9 @@ Route::middleware([AdminMiddleware::class])->group(function () {
     Route::get('/applicants', [InternshipController::class, 'showMyApplications'])->name('my.applicants');
     Route::delete('/applications/{id}', [InternshipController::class, 'deleteApplication'])->name('application.delete');
 });
+
+//public route to search internships
+Route::get('/search-internships', [InternshipController::class, 'searchInternships'])->name('search.internships');
 
 
 //for auth
@@ -48,12 +51,16 @@ Route::middleware([UserMiddleware::class])->group(function () {
     Route::get('/form', [InternshipController::class, 'view'])->name('form.view');
     Route::get('/about', [InternshipController::class, 'about'])->name('about.view');
     Route::get('/contact', [InternshipController::class, 'contact'])->name('contact.view');
-    Route::get('/search-internships', [InternshipController::class, 'searchInternships'])->name('search.internships');
-
+    
     //for footer
     Route::get('/community', [InternshipController::class, 'community'])->name('community.view');
     Route::get('/services', [InternshipController::class, 'services'])->name('services.view');
 });
+
+//for saved internships
+Route::post('/internships/{internship}/save', [InternshipController::class, 'toggleSave'])
+    ->name('internships.toggle-save');
+// Route::get('/search-internships/{saved?}', [InternshipController::class, 'searchInternships'])->name('search.internships');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

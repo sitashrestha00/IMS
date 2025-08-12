@@ -11,7 +11,7 @@
 <nav style="padding: 10px;">
     <div style="display: flex; justify-content: flex-end; align-items: center;">
         <div>
-            <a href="{{ route('home') }}" style="color: black; text-decoration: none; font-size: 24px; font-weight: bold; margin-right: 50px; font-family:cursive">Home</a>
+            <a href="{{ route('dashboard') }}" style="color: black; text-decoration: none; font-size: 24px; font-weight: bold; margin-right: 50px; font-family:cursive">Home</a>
             <a href="{{ route('about.view') }}" style="color: black; text-decoration: none; font-size: 24px; font-weight: bold; margin-right: 50px; font-family:cursive">About</a>
             <a href="{{ route('search.internships') }}" style="color: black; text-decoration: none; font-size: 24px; font-weight: bold; margin-right: 50px; font-family:cursive">Internships</a>
             <a href="{{ route('contact.view') }}" style="color: black; text-decoration: none; font-size: 24px; font-weight: bold; margin-right: 50px; font-family:cursive">Contact</a>

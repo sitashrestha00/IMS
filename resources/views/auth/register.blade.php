@@ -1,136 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Register - Internship Nepal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
     <style>
         body {
-            background-image: url('images/log.png');
-            /* Replace with your background image */
+            font-family: 'Inter', sans-serif;
+            background-image: url("{{ asset('public/images/wrk1.jpg') }}");
             background-size: cover;
             background-position: center;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-
-        .register-container {
-            background-color: rgba(255, 255, 255, 0.8);
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 400px;
-            text-align: center;
-        }
-
-        .register-container h2 {
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-
-        .form-control {
-            margin-bottom: 15px;
-        }
-
-        .btn-custom {
-            background-color: #FFD700;
-            color: black;
-            font-weight: bold;
-        }
-
-        .btn-custom:hover {
-            background-color: #e6b800;
-        }
-
-        .login-link {
-            margin-top: 15px;
-            display: block;
-            font-size: 0.9em;
-        }
-
-        .login-link a {
-            text-decoration: none;
-            color: #007bff;
-        }
-
-        .login-link a:hover {
-            text-decoration: underline;
         }
     </style>
 </head>
+<body class="flex items-center justify-center min-h-screen">
 
-<body>
-    <div class="register-container">
-        <h2>{{ __('Sign In') }}</h2>
-        <form method="POST" action="{{ route('register') }}">
-            @csrf
+    <div class="relative flex flex-col md:flex-row w-full max-w-5xl m-4 bg-white rounded-2xl shadow-2xl overflow-hidden">
+        
+        <!-- Left Side - Image -->
+        <div class="hidden md:block w-1/2">
+            <img src="{{ asset('public/images/logs.jpg') }}" alt="Team collaborating" class="w-full h-full object-cover">
+        </div>
 
-            <!-- Name -->
-            <div class="mb-3">
+        <!-- Right Side - Form -->
+        <div class="w-full md:w-1/2 px-8 py-6 sm:px-12 sm:py-8">
+            <header class="mb-4">
+                <h1 class="text-xl font-bold text-blue-600">Internship Nepal</h1>
+            </header>
 
-                <x-text-input id="name" class="form-control" type="text" name="name" :value="old('name')" placeholder="Enter your Name" required autofocus autocomplete="name" />
-                <x-input-error :messages="$errors->get('name')" class="mt-2" />
-            </div>
+            <main>
+                <h2 class="text-2xl font-bold text-gray-900">Create an account</h2>
+                <p class="text-sm text-gray-500 mt-2 mb-6">Sign up for a new account.</p>
 
-            <!-- Email Address -->
-            <div class="mb-3">
+                <form method="POST" action="{{ route('register') }}">
+                    @csrf
 
-                <x-text-input id="email" class="form-control" type="email" name="email" :value="old('email')" placeholder="Enter your email" required autocomplete="username" />
-                <x-input-error :messages="$errors->get('email')" class="mt-2" />
-            </div>
+                    <!-- Name -->
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <div class="mt-1">
+                             <x-text-input id="name" class="w-full px-4 py-2 bg-gray-100 border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm" type="text" name="name" :value="old('name')" placeholder="Enter your full name" required autofocus autocomplete="name" />
+                        </div>
+                        <x-input-error :messages="$errors->get('name')" class="mt-2 text-red-600 text-sm" />
+                    </div>
 
-            <!-- Password -->
-            <div class="mb-3">
+                    <!-- Email Address -->
+                    <div class="mt-4">
+                        <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <div class="mt-1">
+                             <x-text-input id="email" class="w-full px-4 py-2 bg-gray-100 border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm" type="email" name="email" :value="old('email')" placeholder="Enter your email" required autocomplete="username" />
+                        </div>
+                        <x-input-error :messages="$errors->get('email')" class="mt-2 text-red-600 text-sm" />
+                    </div>
 
-                <x-text-input id="password" class="form-control" type="password" name="password" placeholder="Password" required autocomplete="new-password" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
-            </div>
+                    <!-- Password -->
+                    <div class="mt-4">
+                        <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                         <div class="mt-1">
+                            <x-text-input id="password" class="w-full px-4 py-2 bg-gray-100 border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm" type="password" name="password" placeholder="Enter a password" required autocomplete="new-password" />
+                        </div>
+                        <x-input-error :messages="$errors->get('password')" class="mt-2 text-red-600 text-sm" />
+                    </div>
 
-            <!-- Confirm Password -->
-            <div class="mb-3">
+                    <!-- Confirm Password -->
+                    <div class="mt-4">
+                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+                         <div class="mt-1">
+                            <x-text-input id="password_confirmation" class="w-full px-4 py-2 bg-gray-100 border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm" type="password" name="password_confirmation" placeholder="Confirm your password" required autocomplete="new-password" />
+                        </div>
+                        <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2 text-red-600 text-sm" />
+                    </div>
 
-                <x-text-input id="password_confirmation" class="form-control" type="password" name="password_confirmation" placeholder="Confirm Password" required autocomplete="new-password" />
-                <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-            </div>
-<!-- Roles -->
-            <div class="mb-3">
-                <label for="roles">{{ __('Select Role') }}</label>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="role[]" value="admin" id="roleAdmin">
-                    <label class="form-check-label" for="roleAdmin">
-                        {{ __('Admin') }}
-                    </label>
+                    <!-- Role Selection -->
+                    {{-- <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700">Select Role</label>
+                        <div class="mt-2 flex items-center space-x-4">
+                            <div class="flex items-center">
+                                <input id="roleUser" type="radio" value="user" name="role" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500" checked>
+                                <label for="roleUser" class="ml-2 block text-sm text-gray-900">User</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="roleAdmin" type="radio" value="admin" name="role" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                <label for="roleAdmin" class="ml-2 block text-sm text-gray-900">Admin</label>
+                            </div>
+                        </div>
+                         <x-input-error :messages="$errors->get('role')" class="mt-2 text-red-600 text-sm" />
+                    </div> --}}
+
+
+                    <!-- Submit Button -->
+                    <div class="mt-6">
+                        <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            {{ __('Register') }}
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-6 text-center text-sm text-gray-500">
+                    <p>
+                        Already have an account?
+                        <a href="{{ route('login') }}" class="font-medium text-blue-600 hover:text-blue-500">
+                            Sign in
+                        </a>
+                    </p>
                 </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="role[]" value="user" id="roleUser">
-                    <label class="form-check-label" for="roleUser">
-                        {{ __('User') }}
-                    </label>
-                </div>
-                <x-input-error :messages="$errors->get('roles')" class="mt-2" />
-            </div>
-
-            <div class="d-flex justify-content-end mt-4">
-                <a class="login-link" href="{{ route('login') }}">
-                    {{ __('Already registered?') }}
-                </a>
-                <x-primary-button class="btn-custom ms-4">
-                    {{ __('Register') }}
-                </x-primary-button>
-            </div>
-        </form>
+            </main>
+        </div>
 
     </div>
 
-    <!-- Bootstrap JS (optional, for interactivity) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-
 </html>

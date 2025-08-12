@@ -1,43 +1,221 @@
 @extends('layouts.userMain')
 
 @section('content')
-<div class="container">
+
+@php
+    // Define a palette of soft background colors for the cards
+    $colors = ['#e9f7ef', '#e8f0fe', '#fef8e7', '#fdeee8', '#eef9f9', '#fce8f3'];
+@endphp
+
+<style> 
+    /* --- Google Font --- */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    /* --- Custom Styles --- */
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .page-title {
+        font-weight: 700; 
+        color: #343a40;
+        margin-bottom: 2rem;
+    }
+
+    .application-card {
+        border: 1px solid #000000; /* Changed border color to black */
+        border-radius: 15px;
+        box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%; /* Ensure cards in the same row have the same height */
+    }
+    
+    .application-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        border-color: #007bff;
+    }
+
+    .application-card .card-header {
+        background-color: transparent;
+        color: #343a40; /* Changed to dark text for contrast */
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        padding: 1rem 1.25rem;
+    }
+    
+    
+    .application-card .card-header h5 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .application-card .card-body {
+        flex-grow: 1;
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .application-card .card-footer {
+        background-color: transparent;
+        border-top: 1px solid rgba(0,0,0,0.05);
+        padding: 0.75rem 1.25rem; /* Adjusted padding */
+        display: flex;
+        justify-content: flex-end; /* Aligns button to the right */
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .detail-item .fas {
+        width: 20px;
+        text-align: center;
+        margin-right: 10px;
+        color: #007bff;
+    }
+    
+    /* Style for unavailable internships */
+    .unavailable-internship {
+        background-color: #f8f9fa !important; /* Override random color */
+        border-color: #dee2e6;
+    }
+    .unavailable-internship .card-header h5 {
+        color: #6c757d;
+    }
+    .unavailable-internship .detail-item .fas {
+        color: #6c757d;
+    }
+    .unavailable-internship .card-body p {
+        color: #6c757d;
+    }
+
+    .no-applications-container {
+        text-align: center;
+        padding: 4rem 1rem;
+        background-color: #fff;
+        border-radius: 15px;
+        box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+    }
+    .no-applications-container i {
+        font-size: 4rem;
+        color: #007bff;
+        margin-bottom: 1.5rem;
+    }
+     .no-applications-container p {
+        font-size: 1.2rem;
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+     }
+
+    /* --- Custom Details Button Style --- */
+    .btn-details {
+        display: inline-flex;
+        align-items: center;
+        background-color: #343a40; /* Dark color */
+        color: #fff;
+        padding: 5px 6px 5px 14px; /* top/bottom left right */
+        border-radius: 50px; /* Pill shape */
+        font-weight: 500;
+        font-size: 0.8rem;
+        text-decoration: none;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-details:hover {
+        background-color: #23272b; /* Slightly lighter on hover */
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .btn-details .icon-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        margin-left: 10px;
+    }
+
+    .btn-details .icon-circle .fas {
+        font-size: 0.65rem;
+        color: #fff;
+        margin: 0; /* Override default margin */
+    }
+    /* --- End Custom Button Style --- */
+
+</style>
+
+<div class="container py-20">
+    <h2 class="page-title">My Applications</h2>
 
     @if($applications->isEmpty())
-    <p>You haven't applied for any internships yet.</p>
+        <div class="no-applications-container">
+            <i class="fas fa-file-alt"></i>
+            <p>You haven't applied for any internships yet.</p>
+            <a href="{{ route('internships.index') }}" class="btn btn-primary">Browse Internships</a>
+            {{-- Note: Make sure 'internships.index' is a valid route in your application --}}
+        </div>
     @else
-    <div class="row">
-        @foreach($applications as $application)
-        <div class="col-md-4">
-            <div class="card mb-4" style="height: 350px; display: flex; flex-direction: column; justify-content: space-between;">
-                <div class="card-header">
-                    @if($application->internship)
-                    <h4>{{ $application->internship->title }}</h4>
-                    @else
-                    <h4>Internship No longer Available</h4>
-                    @endif
-                </div>
-                <div class="card-body" style="flex-grow: 1; overflow-y: auto;">
-                    @if($application->internship)
-                    <p><strong>Company:</strong> {{ $application->internship->company_name }}</p>
-                    <p><strong>Location:</strong> {{ $application->internship->location }}</p>
-                    @else
-                    <p>The details of the internship are not available anymore.</p>
-                    @endif
-                    <p><strong>Applied On:</strong> {{ $application->created_at->format('d M, Y') }}</p>
-                </div>
-                <div class="card-footer text-center">
-                    <!-- Check if the CV file exists and display the link -->
-                    @if($application->cv)
-                    <a href="{{ asset('storage/' . $application->cv) }}" class="btn btn-info" target="_blank">View CV</a>
-                    @else
-                    <p>No CV submitted</p>
-                    @endif
+        <div class="row">
+            @foreach($applications as $application)
+            @php
+                // Cycle through the colors array for each card
+                $color = $colors[$loop->index % count($colors)];
+            @endphp
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="application-card @if(!$application->internship) unavailable-internship @endif" style="background-color: {{ $color }};">
+                    <div class="card-header">
+                        @if($application->internship)
+                            <h5>{{ $application->internship->title }}</h5>
+                        @else
+                            <h5>Internship Unavailable</h5>
+                        @endif
+                    </div>
+                    <div class="card-body">
+                        @if($application->internship)
+                            <div class="detail-item">
+                                <i class="fas fa-building"></i>
+                                <span>{{ $application->internship->company_name }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ $application->internship->location }}</span>
+                            </div>
+                        @else
+                            <p>The details for this internship are no longer available.</p>
+                        @endif
+                        <div class="detail-item mt-auto">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Applied On: {{ $application->created_at->format('d M, Y') }}</span>
+                        </div> 
+                    </div>
+                    <div class="card-footer"> 
+                        @if($application->cv)
+                            <a href="{{ Storage::url($application->cv) }}" class="btn-details" target="_blank">
+                                View CV
+                                <span class="icon-circle">
+                                    <i class="fas fa-chevron-right"></i>
+                                </span>
+                            </a>
+                        @else
+                            <p class="text-center text-muted mb-0">No CV Submitted</p>
+                        @endif
+                    </div>
                 </div>
             </div>
+            @endforeach
         </div>
-        @endforeach
-    </div>
     @endif
 </div>
 @endsection

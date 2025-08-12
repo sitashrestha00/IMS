@@ -35,6 +35,10 @@ class Internship extends Model
         return $this->belongsTo(User::class, 'admin_id');
     }
 
+    public function savedByUsers()
+{
+    return $this->belongsToMany(User::class, 'saved_internships');
+}
 
     // public function category()
     // {
