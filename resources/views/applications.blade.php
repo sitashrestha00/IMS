@@ -7,7 +7,7 @@
     $colors = ['#e9f7ef', '#e8f0fe', '#fef8e7', '#fdeee8', '#eef9f9', '#fce8f3'];
 @endphp
 
-<style> 
+<style>
     /* --- Google Font --- */
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
@@ -18,21 +18,22 @@
     }
 
     .page-title {
-        font-weight: 700; 
+        font-weight: 700;
         color: #343a40;
         margin-bottom: 2rem;
     }
 
     .application-card {
-        border: 1px solid #000000; /* Changed border color to black */
+        border: 1px solid #000000;
         border-radius: 15px;
         box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
         transition: all 0.3s ease;
         display: flex;
         flex-direction: column;
-        height: 100%; /* Ensure cards in the same row have the same height */
+        height: 100%;
+        position: relative;
     }
-    
+
     .application-card:hover {
         transform: translateY(-5px);
         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
@@ -41,18 +42,17 @@
 
     .application-card .card-header {
         background-color: transparent;
-        color: #343a40; /* Changed to dark text for contrast */
+        color: #343a40;
         border-bottom: 1px solid rgba(0,0,0,0.05);
         padding: 1rem 1.25rem;
     }
-    
-    
+
     .application-card .card-header h5 {
         margin: 0;
         font-weight: 600;
         font-size: 1.1rem;
     }
-    
+
     .application-card .card-body {
         flex-grow: 1;
         padding: 1.25rem;
@@ -63,9 +63,42 @@
     .application-card .card-footer {
         background-color: transparent;
         border-top: 1px solid rgba(0,0,0,0.05);
-        padding: 0.75rem 1.25rem; /* Adjusted padding */
+        padding: 0.75rem 1.25rem;
         display: flex;
-        justify-content: flex-end; /* Aligns button to the right */
+        justify-content: flex-end;
+    }
+
+    /* Updated Styles for the Border-only Status Badges */
+    .application-status-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 0.75rem;
+        text-transform: capitalize;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background-color: transparent; /* Set background to transparent */
+        box-shadow: none; /* Remove box-shadow to prevent a "filled" look */
+        border: 1px solid; /* Add a border */
+    }
+
+    .status-accepted {
+        border-color: #28a745;
+        color: #28a745; /* Set font color to green */
+    }
+
+    .status-rejected {
+        border-color: #dc3545;
+        color: #dc3545; /* Set font color to red */
+    }
+
+    .status-pending {
+        border-color: #ffc107;
+        color: #ffc107; /* Set font color to yellow */
     }
 
     .detail-item {
@@ -82,18 +115,21 @@
         margin-right: 10px;
         color: #007bff;
     }
-    
+
     /* Style for unavailable internships */
     .unavailable-internship {
-        background-color: #f8f9fa !important; /* Override random color */
+        background-color: #f8f9fa !important;
         border-color: #dee2e6;
     }
+
     .unavailable-internship .card-header h5 {
         color: #6c757d;
     }
+
     .unavailable-internship .detail-item .fas {
         color: #6c757d;
     }
+
     .unavailable-internship .card-body p {
         color: #6c757d;
     }
@@ -105,25 +141,27 @@
         border-radius: 15px;
         box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
     }
+
     .no-applications-container i {
         font-size: 4rem;
         color: #007bff;
         margin-bottom: 1.5rem;
     }
-     .no-applications-container p {
+
+    .no-applications-container p {
         font-size: 1.2rem;
         color: #6c757d;
         margin-bottom: 1.5rem;
-     }
+    }
 
     /* --- Custom Details Button Style --- */
     .btn-details {
         display: inline-flex;
         align-items: center;
-        background-color: #343a40; /* Dark color */
+        background-color: #343a40;
         color: #fff;
-        padding: 5px 6px 5px 14px; /* top/bottom left right */
-        border-radius: 50px; /* Pill shape */
+        padding: 5px 6px 5px 14px;
+        border-radius: 50px;
         font-weight: 500;
         font-size: 0.8rem;
         text-decoration: none;
@@ -131,7 +169,7 @@
     }
 
     .btn-details:hover {
-        background-color: #23272b; /* Slightly lighter on hover */
+        background-color: #23272b;
         color: #fff;
         text-decoration: none;
     }
@@ -150,7 +188,7 @@
     .btn-details .icon-circle .fas {
         font-size: 0.65rem;
         color: #fff;
-        margin: 0; /* Override default margin */
+        margin: 0;
     }
     /* --- End Custom Button Style --- */
 
@@ -164,7 +202,6 @@
             <i class="fas fa-file-alt"></i>
             <p>You haven't applied for any internships yet.</p>
             <a href="{{ route('internships.index') }}" class="btn btn-primary">Browse Internships</a>
-            {{-- Note: Make sure 'internships.index' is a valid route in your application --}}
         </div>
     @else
         <div class="row">
@@ -175,6 +212,22 @@
             @endphp
             <div class="col-md-6 col-lg-3 mb-4">
                 <div class="application-card @if(!$application->internship) unavailable-internship @endif" style="background-color: {{ $color }};">
+
+                    {{-- Updated status badge section with border-only style --}}
+                    @if($application->status === 'accepted')
+                        <div class="application-status-badge status-accepted">
+                            <i class="fas fa-check-circle"></i> Accepted
+                        </div>
+                    @elseif($application->status === 'rejected')
+                        <div class="application-status-badge status-rejected">
+                            <i class="fas fa-times-circle"></i> Rejected
+                        </div>
+                    @else
+                        <div class="application-status-badge status-pending">
+                            <i class="fas fa-hourglass-half"></i> Pending
+                        </div>
+                    @endif
+
                     <div class="card-header">
                         @if($application->internship)
                             <h5>{{ $application->internship->title }}</h5>
@@ -198,9 +251,9 @@
                         <div class="detail-item mt-auto">
                             <i class="fas fa-calendar-check"></i>
                             <span>Applied On: {{ $application->created_at->format('d M, Y') }}</span>
-                        </div> 
+                        </div>
                     </div>
-                    <div class="card-footer"> 
+                    <div class="card-footer">
                         @if($application->cv)
                             <a href="{{ Storage::url($application->cv) }}" class="btn-details" target="_blank">
                                 View CV

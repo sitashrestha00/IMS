@@ -9,7 +9,7 @@ use App\Models\Application;
 use App\Models\Category;
 use App\Services\PopularSearchService;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\ApplicationStatusMail;
+
 
 
 class InternshipController extends Controller
@@ -151,10 +151,6 @@ class InternshipController extends Controller
         'savedInternshipsCount' => $savedInternshipsCount // This must be passed
     ]);
 }
-
-
-
-// In App/Http/Controllers/InternshipController.php
 
 
 
@@ -438,6 +434,53 @@ public function toggleSave(Internship $internship)
         return view('admin.applicants', compact('applications'));
     }
 
+
+/**
+ * Accept an application and send an email.
+ */
+ public function acceptApplication(Request $request, $id)
+    {
+        $application = Application::findOrFail($id);
+        
+        $application->status = 'accepted';
+        $application->save();
+
+        $userEmail = $application->user->email;
+
+        // The variable containing the string message
+       $messagess = $request->input('message', 'Your application has been accepted...');
+        
+        // We use $mail as the closure parameter to avoid the conflict
+        Mail::send('email.application_status', ['messagess' => $messagess], function ($mail) use ($userEmail) {
+            $mail->to($userEmail)
+                 ->subject('Congratulations! Your Application Has Been Accepted');
+        });
+
+        return redirect()->back()->with('success', 'Application accepted and email sent!');
+    }
+
+    public function rejectApplication(Request $request, $id)
+    {
+        $application = Application::findOrFail($id);
+        
+        $application->status = 'rejected';
+        $application->save();
+
+        $userEmail = $application->user->email;
+
+        // The variable containing the string message
+         $messagess = $request->input('message', 'Your application has been rejected.');
+        
+        // We use $mail as the closure parameter to avoid the conflict
+        Mail::send('email.application_status', ['messagess' => $messagess], function ($mail) use ($userEmail) {
+            $mail->to($userEmail)
+                 ->subject('Update on Your Internship Application');
+        });
+
+        return redirect()->back()->with('success', 'Application rejected and email sent!');
+    }
+    
+ 
 
     public function deleteApplication($id)
     {

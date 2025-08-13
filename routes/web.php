@@ -26,6 +26,12 @@ Route::middleware([AdminMiddleware::class])->group(function () {
     Route::delete('/internships/{id}', [InternshipController::class, 'destroy'])->name('internships.destroy');
     Route::get('/applicants', [InternshipController::class, 'showMyApplications'])->name('my.applicants');
     Route::delete('/applications/{id}', [InternshipController::class, 'deleteApplication'])->name('application.delete');
+
+    Route::post('/applications/{id}/accept', [InternshipController::class, 'acceptApplication'])->name('application.accept');
+    Route::post('/applications/{id}/reject', [InternshipController::class, 'rejectApplication'])->name('application.reject');
+
+
+    
 });
 
 //public route to search internships

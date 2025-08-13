@@ -59,11 +59,13 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @forelse($internships as $index => $internship)
                         @php
+                            // Check if the deadline has passed
+                            $isExpired = \Carbon\Carbon::parse($internship->deadline)->isPast();
                             // Cycle through the colors array for each card
                             $color = $colors[$index % count($colors)];
                         @endphp
 
-                        <div class="rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 p-6 flex flex-col relative" style="background-color: {{ $color }};">
+                        <div class="relative rounded-2xl shadow-sm transition-all duration-200 p-6 flex flex-col hover:shadow-lg" style="background-color: {{ $color }};">
                             
                             {{-- Top Section: Date and Save/Share Buttons --}}
                             <div class="flex items-start justify-between mb-4">
@@ -96,6 +98,16 @@
                                     <span class="bg-gray-200 text-gray-700 font-medium px-3 py-1 rounded-full">{{ $internship->job_type }}</span>
                                 </div>
                             </div>
+
+                            {{-- Red banner for expired cards --}}
+                            @if($isExpired)
+                                <div class="flex items-center gap-2 mt-4 px-4 py-2 bg-red-100 text-red-700 font-medium rounded-full text-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span>No longer accepting Applicants</span>
+                                </div>
+                            @endif
                             
                             {{-- Bottom Section: Salary and Details Button --}}
                             <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
@@ -110,7 +122,6 @@
                             <div class="absolute top-20 right-6 h-10 w-10 bg-white rounded-full shadow-md flex items-center justify-center text-gray-700 font-bold text-sm">
                                 {{ substr($internship->company_name ?? 'C', 0, 1) }}
                             </div>
-
                         </div>
                     @empty
                         <div class="lg:col-span-3 bg-white rounded-lg shadow-sm p-8 text-center">

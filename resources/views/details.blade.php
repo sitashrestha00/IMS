@@ -1,5 +1,4 @@
 @extends('layouts.userMain')
-
 @section('content')
 
 @php
@@ -61,6 +60,20 @@
     .main-internship-header h3, .main-internship-header h5 {
         color: white;
     }
+    
+    /* New style for the 'No longer accepting applications' pill */
+    .application-status-pill {
+        display: inline-block;
+        background-color: #dc3545; /* Red background color */
+        color: white;
+        padding: 6px 15px;
+        border-radius: 50px; /* Pill shape */
+        font-weight: 500;
+        font-size: 0.9rem;
+        margin-top: 1rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
 
     .internship-details-grid {
         display: grid;
@@ -138,7 +151,7 @@
     }
     
     .btn-success {
-         background-color: #28a745;
+        background-color: #28a745;
         border-color: #28a745;
     }
     
@@ -254,7 +267,6 @@
 
 <div class="container pt-20" style="padding-bottom: 150px;">
     <div class="row">
-        <!-- Internship Details Section -->
         <div class="col-lg-8">
             <div class="card mb-4" @if($bgColor) style="background-color: {{ $bgColor }};" @endif>
                 <div class="card-header @if(!$bgColor) main-internship-header @endif">
@@ -263,7 +275,6 @@
                 </div>
                 <div class="card-body p-3">
                     
-                    <!-- Details Grid -->
                     <div class="internship-details-grid">
                         <div class="detail-item">
                             <i class="fas fa-dollar-sign"></i>
@@ -296,14 +307,30 @@
                     </div>
 
                     <hr class="my-3">
+                    
+                    @php
+                        $isDeadlinePassed = \Carbon\Carbon::now()->greaterThan(\Carbon\Carbon::parse($internship->deadline));
+                    @endphp
+                    @if($isDeadlinePassed)
+                        <div class="mb-3">
+                            <span class="badge badge-danger application-status-pill">
+                               ⛔ No longer accepting applications
+                            </span>
+                        </div>
+                    @else
+                        <div class="mb-3">
+                            <span class="badge badge-success application-status-pill" style="background-color: #28a745;">
+                                ☑️Actively reviewing applicants
+                            </span>
+                        </div>
+                    @endif
 
-                    <!-- Job Description -->
+
                     <div>
                         <h4 class="section-title">Job Description</h4>
                         <p class="text-secondary" style="font-size: 0.9rem;">{{ $internship->job_description }}</p>
                     </div>
 
-                    <!-- Responsibilities -->
                     <div>
                         <h4 class="section-title">Responsibilities of the Candidate</h4>
                         <ul class="responsibilities-list">
@@ -313,15 +340,16 @@
                         </ul>
                     </div>
 
-                    <!-- Buttons for application -->
                     <div class="mt-3 pt-3 border-top">
-                        @if(isset($hasApplied) && $hasApplied)
-                            <!-- Show only the disabled 'Applied' button if the user has already applied -->
+                        @if($isDeadlinePassed)
+                            <a href="#" class="btn applied text-white " disabled style="pointer-events: none;">
+                                <i class="fas fa-times-circle mr-2"></i> Applications Closed
+                            </a>
+                        @elseif(isset($hasApplied) && $hasApplied)
                             <a href="#" id="applyWithCvBtn" class="btn applied text-white " disabled style="pointer-events: none;">
                                 <i class="fas fa-check mr-2"></i> Applied
                             </a>
                         @else
-                            <!-- Otherwise, show both active buttons -->
                             <a href="mailto:{{ $internship->email }}" id="applyViaEmailBtn" class="btn btn-primary">
                                 <i class="fas fa-envelope mr-2"></i> Apply via Email
                             </a>
@@ -334,7 +362,6 @@
             </div>
         </div>
 
-        <!-- Recommended Internships Section -->
         <div class="col-lg-4">
             <h4 class="mb-3" style="font-weight: 600;">Recommended Internships</h4>
             @foreach($similarInternships as $similar)
@@ -363,7 +390,6 @@
     </div>
 </div>
 
-<!-- Modal for CV Upload -->
 <div class="modal fade" id="applyWithCvModal" tabindex="-1" role="dialog" aria-labelledby="applyWithCvLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -390,7 +416,6 @@
     </div>
 </div>
 
-<!-- Success Modal -->
 <div class="modal fade" id="applicationSuccessModal" tabindex="-1" role="dialog" aria-labelledby="applicationSuccessLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
