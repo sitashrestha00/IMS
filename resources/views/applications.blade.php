@@ -201,7 +201,7 @@
         <div class="no-applications-container">
             <i class="fas fa-file-alt"></i>
             <p>You haven't applied for any internships yet.</p>
-            <a href="{{ route('internships.index') }}" class="btn btn-primary">Browse Internships</a>
+            <a href="{{ route('searchInternships') }}" class="btn btn-primary">Browse Internships</a>
         </div>
     @else
         <div class="row">

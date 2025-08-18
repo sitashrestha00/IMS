@@ -134,8 +134,8 @@
 
     <div class="nav-center">
         <a href="<?php echo e(route('admin.index')); ?>" class="<?php echo e(request()->routeIs('admin.index') ? 'active' : ''); ?>">Dashboard</a>
-        <a href="<?php echo e(route('my.applicants')); ?>" class="<?php echo e(request()->routeIs('my.applicants') ? 'active' : ''); ?>">Applications</a>
-        <a href="#">Users</a>
+        <a href="<?php echo e(route('my.applicants')); ?>" class="<?php echo e(request()->routeIs('admin.applicants') ? 'active' : ''); ?>">Applications</a>
+        <a href="<?php echo e(route('skills.index')); ?>" class="<?php echo e(request()->routeIs('admin.skills.index') ? 'active' : ''); ?>">Manage Skills</a>
     </div>
 
     <div class="nav-right">
@@ -180,5 +180,4 @@
             }
         }
     }
-</script>
-<?php /**PATH D:\Docs-backup\ims\resources\views/layouts/adminNavbar.blade.php ENDPATH**/ ?>
+</script><?php /**PATH D:\Docs-backup\ims\resources\views/layouts/adminNavbar.blade.php ENDPATH**/ ?>

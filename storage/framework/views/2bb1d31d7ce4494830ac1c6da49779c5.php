@@ -201,7 +201,7 @@
         <div class="no-applications-container">
             <i class="fas fa-file-alt"></i>
             <p>You haven't applied for any internships yet.</p>
-            <a href="<?php echo e(route('internships.index')); ?>" class="btn btn-primary">Browse Internships</a>
+            <a href="<?php echo e(route('searchInternships')); ?>" class="btn btn-primary">Browse Internships</a>
         </div>
     <?php else: ?>
         <div class="row">

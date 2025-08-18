@@ -1,12 +1,23 @@
 <?php
 
+// use App\Http\Controllers\ProfileController;
+// use App\Http\Controllers\InternshipController;
+// use App\Http\Controllers\AdminController;
+
+// use App\Models\Internship;
+// use Illuminate\Support\Facades\Route;
+// use App\Http\Controllers\UserSkillController; 
+// use App\Http\Controllers\AdminSkillController; 
+
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\InternshipController;
+use App\Http\Controllers\SkillController;
+use App\Http\Controllers\UserSkillController;
 use App\Http\Controllers\AdminController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\UserMiddleware;
-use App\Models\Internship;
-use Illuminate\Support\Facades\Route;
+
 
 Route::get('/', function () {
     return view('welcome'); 
@@ -30,8 +41,11 @@ Route::middleware([AdminMiddleware::class])->group(function () {
     Route::post('/applications/{id}/accept', [InternshipController::class, 'acceptApplication'])->name('application.accept');
     Route::post('/applications/{id}/reject', [InternshipController::class, 'rejectApplication'])->name('application.reject');
 
+    Route::get('/skills', [SkillController::class, 'index'])->name('skills.index');
+    Route::post('/skills', [SkillController::class, 'store'])->name('skills.store');
 
-    
+    Route::put('/admin/skills/{skill}', [SkillController::class, 'update'])->name('skills.update');
+    Route::delete('/admin/skills/{skill}', [SkillController::class, 'destroy'])->name('skills.destroy');
 });
 
 //public route to search internships
@@ -50,6 +64,9 @@ Route::middleware([UserMiddleware::class])->group(function () {
     Route::get('/cv/view/{filename}', [InternshipController::class, 'viewCv'])->name('cv.view');
     Route::delete('/applications/{id}', [InternshipController::class, 'destroyApplication'])->name('applications.destroy');
    
+
+    Route::get('/my-skills', [UserSkillController::class, 'index'])->name('user.skills.index');
+    Route::post('/my-skills', [UserSkillController::class, 'update'])->name('user.skills.update');
 
 
 

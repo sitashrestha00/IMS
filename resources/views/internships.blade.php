@@ -10,7 +10,7 @@
 <div class="bg-gray-50 min-h-screen pt-20">
     <div class="container mx-auto px-4 md:px-8">
         <div class="flex justify-between items-center mb-6">
-            <h2 class="text-3xl font-extrabold text-gray-900">Recommended jobs <span class="text-gray-500 font-normal">({{ $internships->total() }})</span></h2>
+            <h4 class="text-2xl font-extrabold text-gray-900">Recommended jobs <span class="text-gray-500 font-normal">({{ $internships->total() }})</span></h4>
             <div class="flex items-center gap-2 text-sm text-gray-500">
                 <span>Sort by:</span>
                 <select name="sort_by" id="sort-by" class="border rounded-lg p-1 text-sm bg-gray-100">
@@ -100,23 +100,23 @@
                             </div>
 
                             {{-- Red banner for expired cards --}}
-                            @if($isExpired)
-                                <div class="flex items-center gap-2 mt-4 px-4 py-2 bg-red-100 text-red-700 font-medium rounded-full text-sm">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                                    </svg>
-                                    <span>No longer accepting Applicants</span>
-                                </div>
-                            @endif
+                    @if($isExpired)
+                    <div class="flex items-center gap-2 px-4 py-2 bg-red-100 text-red-700 font-medium rounded-full text-xs">
+                       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                       <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                       </svg>
+                      <span>No longer accepting Applicants</span>
+                    </div>
+                        @endif
                             
                             {{-- Bottom Section: Salary and Details Button --}}
-                            <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
-                                <p class="text-sm font-semibold text-gray-700">Salary Not Disclosed</p>
-                                {{-- The crucial change: adding the color to the URL --}}
-                                <a href="{{ route('internship.more', $internship->id) }}?color={{ ltrim($color, '#') }}" class="inline-block text-center bg-gray-900 text-white font-semibold px-4 py-2 rounded-xl text-sm hover:bg-gray-800 transition-colors">
-                                    Details
-                                </a>
-                            </div>
+                           <div class="flex items-center justify-between mt-0 pt-3 border-t border-gray-200">
+    <p class="text-sm font-semibold text-gray-700">Salary: Rs.{{ $internship->salary }}</p>
+   
+    <a href="{{ route('internship.more', $internship->id) }}?color={{ ltrim($color, '#') }}" class="inline-block text-center bg-gray-900 text-white font-semibold px-3 py-1 rounded-xl text-xs hover:bg-gray-800 transition-colors">
+        Details
+    </a>
+</div>
 
                             {{-- Company Logo at the top right --}}
                             <div class="absolute top-20 right-6 h-10 w-10 bg-white rounded-full shadow-md flex items-center justify-center text-gray-700 font-bold text-sm">
@@ -131,7 +131,7 @@
                     @endforelse
                 </div>
                 
-                <div class="mt-8">
+                <div class="mt-8 mb-2">
                     @if ($internships instanceof \Illuminate\Pagination\LengthAwarePaginator)
                         {{ $internships->withQueryString()->links() }}
                     @endif

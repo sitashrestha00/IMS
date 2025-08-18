@@ -208,15 +208,15 @@
                             </div>
                             <div class="detail-item">
                                 <i class="fas fa-building"></i>
-                                <span><b>Company:</b> <?php echo e($application->internship->company_name ?? 'N/A'); ?></span>
+                                <span><?php echo e($application->internship->company_name ?? 'N/A'); ?></span>
                             </div>
                             <div class="detail-item">
                                 <i class="fas fa-map-marker-alt"></i>
-                                <span><b>Location:</b> <?php echo e($application->internship->location ?? 'N/A'); ?></span>
+                                <span><?php echo e($application->internship->location ?? 'N/A'); ?></span>
                             </div>
                             <div class="detail-item mt-auto">
                                 <i class="fas fa-calendar-check"></i>
-                                <span><b>Applied On:</b> <?php echo e($application->created_at->format('d M, Y')); ?></span>
+                                <span><?php echo e($application->created_at->format('d M, Y')); ?></span>
                             </div>
                         </div>
                         <div class="card-footer d-flex justify-content-between align-items-center">

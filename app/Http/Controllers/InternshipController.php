@@ -491,4 +491,40 @@ public function toggleSave(Internship $internship)
 
         return redirect()->route('my.applicants')->with('success', 'Application deleted successfully!');
     }
+
+//skills code
+
+ public function manageSkill()
+    {
+        $user = Auth::user();
+        // Assuming skills are stored as a comma-separated string or a JSON array
+        // We'll pass the skills to the view
+        $userSkills = $user->skills ?? '';
+
+        return view('manage', compact('userSkills'));
+    }
+
+    /**
+     * Update the user's skills.
+     */
+    public function updateSkill(Request $request)
+    {
+        $request->validate([
+            'skills' => 'nullable|string|max:255',
+        ]);
+
+        $user = Auth::user();
+        $user->skills = $request->input('skills');
+        $user->save();
+
+        return redirect()->route('skills.manage')->with('success', 'Your skills have been updated successfully!');
+    }
 }
+
+
+
+
+
+
+
+

@@ -138,8 +138,8 @@
 
     <div class="nav-center">
         <a href="{{ route('admin.index') }}" class="{{ request()->routeIs('admin.index') ? 'active' : '' }}">Dashboard</a>
-        <a href="{{ route('my.applicants') }}" class="{{ request()->routeIs('my.applicants') ? 'active' : '' }}">Applications</a>
-        <a href="#">Users</a>
+        <a href="{{ route('my.applicants') }}" class="{{ request()->routeIs('admin.applicants') ? 'active' : '' }}">Applications</a>
+        <a href="{{ route('skills.index') }}" class="{{ request()->routeIs('admin.skills.index') ? 'active' : '' }}">Manage Skills</a>
     </div>
 
     <div class="nav-right">
