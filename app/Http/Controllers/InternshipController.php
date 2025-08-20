@@ -7,9 +7,10 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Internship;
 use App\Models\Application;
 use App\Models\Category;
+use App\Models\Skill;
 use App\Services\PopularSearchService;
 use Illuminate\Support\Facades\Mail;
-
+use Illuminate\Support\Facades\DB; 
 
 
 class InternshipController extends Controller
@@ -57,12 +58,48 @@ class InternshipController extends Controller
  // In App/Http/Controllers/InternshipController.php
 
  protected $popularSearchService;
+ protected $internshipMatchingService;
 
     // Make sure you have the constructor to inject the service
     public function __construct(PopularSearchService $popularSearchService)
     {
         $this->popularSearchService = $popularSearchService;
     }
+
+public function showSkillBasedInternships()
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $user = Auth::user();
+
+        // Use the dedicated service to get the recommended internships
+        $recommendedInternships = $this->internshipMatchingService->getRecommendedInternships($user);
+        
+        // You'll need to define these variables for the blade file to work
+        $savedInternshipIds = Auth::check() ? Auth::user()->savedInternships()->pluck('internships.id')->toArray() : [];
+        $savedInternshipsCount = Auth::check() ? Auth::user()->savedInternships()->count() : 0;
+        $jobTypes = Internship::select('job_type')->distinct()->pluck('job_type');
+        $workTypes = Internship::select('work_type')->distinct()->pluck('work_type');
+
+        return view('internships', [ // Change this view name to match your file
+            'internships' => $recommendedInternships,
+            'savedInternshipIds' => $savedInternshipIds,
+            'savedInternshipsCount' => $savedInternshipsCount,
+            'jobTypes' => $jobTypes,
+            'workTypes' => $workTypes,
+        ]);
+    }
+
+
+
+
+
+
+
+
+
 
     public function showWelcome(Request $request)
     {
@@ -97,16 +134,34 @@ class InternshipController extends Controller
 
 
     //
-    public function create()
+    // public function create()
+    // {
+    //     $categories = Internship::all(); // Adjust the model name to your actual category model
+    //     return view('admin.form', compact('categories'));
+    // }
+   public function create()
     {
-        $categories = Internship::all(); // Adjust the model name to your actual category model
-        return view('admin.form', compact('categories'));
+       
+    $skills = Skill::all(); // Fetch all skills from the database
+        return view('admin.form', compact('skills'));
     }
-   
-     public function searchInternships(Request $request)
-{
-    $jobTypes = Internship::select('job_type')->distinct()->pluck('job_type');
-    $workTypes = Internship::select('work_type')->distinct()->pluck('work_type');
+
+   public function showRecommendedInternships(Request $request)
+    {
+        $jobTypes = Internship::select('job_type')->distinct()->pluck('job_type');
+        $workTypes = Internship::select('work_type')->distinct()->pluck('work_type');
+
+        $query = Internship::query();
+
+        // Check if the request includes a 'saved' query parameter
+        if ($request->filled('saved')) {
+            if (Auth::check()) {
+                $savedInternshipIds = Auth::user()->savedInternships()->pluck('internships.id');
+                $query->whereIn('id', $savedInternshipIds);
+            } else {
+                return redirect()->route('login');
+            }
+        }
 
     $query = Internship::query();
 
@@ -253,6 +308,7 @@ public function toggleSave(Internship $internship)
     // STORE INTERNSHIPS
     public function store(Request $request)
     {
+        DB::transaction(function () use ($request) {
         // Validate the request data
         $validatedData = $request->validate([
             'title' => 'required|string|max:255',
@@ -267,39 +323,47 @@ public function toggleSave(Internship $internship)
             'salary' => 'nullable|string|max:255',
             'job_description' => 'required|string',
             'responsibilities' => 'required|string',
+            'skills' => 'required|array', // New validation rule for skills
+            'skills.*' => 'exists:skills,id',
             // 'category' => 'string',
         ]);
 
         // Create and store the internship
-        Internship::create([
-            'admin_id' => Auth::id(),  // Assuming the authenticated user is an admin
-            'title' => $validatedData['title'],
-            'company_name' => $validatedData['company_name'],
-            'email' => $validatedData['email'],
-            'short_description' => $validatedData['short_description'],
-            'deadline' => $validatedData['deadline'],
-            'location' => $validatedData['location'],
-            'work_type' => $validatedData['work_type'],
-            'job_type' => $validatedData['job_type'],
-            'duration' => $validatedData['duration'],
-            'salary' => $validatedData['salary'],
-            'job_description' => $validatedData['job_description'],
-            'responsibilities' => $validatedData['responsibilities'],
-            // 'category' => $validatedData['category'],
-        ]);
+        $internship = Internship::create([
+                'admin_id' => Auth::id(),  // Assuming the authenticated user is an admin
+                'title' => $validatedData['title'],
+                'company_name' => $validatedData['company_name'],
+                'email' => $validatedData['email'],
+                'short_description' => $validatedData['short_description'],
+                'deadline' => $validatedData['deadline'],
+                'location' => $validatedData['location'],
+                'work_type' => $validatedData['work_type'],
+                'job_type' => $validatedData['job_type'],
+                'duration' => $validatedData['duration'],
+                'salary' => $validatedData['salary'],
+                'job_description' => $validatedData['job_description'],
+                'responsibilities' => $validatedData['responsibilities'],
+            ]);
 
+            // Sync the selected skills with the newly created internship
+            $internship->skills()->sync($validatedData['skills']);
+        });
+    
         // Redirect or return a response
         return redirect()->route('admin.index')->with('success', 'Internship created successfully!');
     }
 
     // EDIT INTERNSHIP
-    public function edit($id)
+     public function edit($id)
     {
-        // Fetch the internship by ID
-        $internship = Internship::findOrFail($id);
+        // Fetch the internship by ID and eager load its skills
+        $internship = Internship::with('skills')->findOrFail($id);
+        
+        // Fetch all available skills from the database
+        $skills = Skill::all();
 
-        // Pass the internship data to the edit form view
-        return view('admin.edit', compact('internship'));
+        // Pass both the internship and skills data to the edit form view
+        return view('admin.edit', compact('internship', 'skills'));
     }
 
     //UPDATE INTERNSHIPS
@@ -319,17 +383,25 @@ public function toggleSave(Internship $internship)
             'salary' => 'nullable|string|max:100',
             'job_description' => 'required|string',
             'responsibilities' => 'required|string',
+            'skills' => 'required|array', // Validate the skills array
+            'skills.*' => 'exists:skills,id', 
             // 'category' => 'required|string',
         ]);
 
         // Find the internship by ID
-        $internship = Internship::findOrFail($id);
+        DB::transaction(function () use ($validatedData, $id) {
+            // Find the internship by ID
+            $internship = Internship::findOrFail($id);
 
-        // Update the internship data
-        $internship->update($request->all());
+            // Update the internship data
+            $internship->update($validatedData);
+
+            // Sync the selected skills with the internship
+            $internship->skills()->sync($validatedData['skills']);
+        });
 
         // Redirect back to the admin dashboard or a confirmation page
-        return redirect()->route('admin.index', $internship->id)->with('success', 'Internship updated successfully!');
+        return redirect()->route('admin.index')->with('success', 'Internship updated successfully!');
     }
 
     //Delete internshipsS
@@ -519,6 +591,29 @@ public function toggleSave(Internship $internship)
 
         return redirect()->route('skills.manage')->with('success', 'Your skills have been updated successfully!');
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
 }
 
 

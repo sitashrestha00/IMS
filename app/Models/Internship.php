@@ -30,6 +30,11 @@ class Internship extends Model
         'category',
     ];
 
+    public function skills()
+    {
+        return $this->belongsToMany(Skill::class, 'internship_skill', 'internship_id', 'skill_id');
+    }
+
     public function admin()
     {
         return $this->belongsTo(User::class, 'admin_id');

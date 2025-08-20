@@ -70,6 +70,106 @@
     textarea.form-control {
         min-height: 100px;
     }
+
+    /* COMPLETELY REWRITTEN Custom Dropdown Styles with higher specificity */
+    .skills-dropdown-container .dropdown-check-list {
+        position: relative !important;
+        display: block !important;
+        width: 100% !important;
+        border: 1px solid #e0e6ed !important;
+        border-radius: 8px !important;
+        background-color: #fff !important;
+    }
+
+    .skills-dropdown-container .dropdown-check-list .anchor {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 10px 15px !important;
+        cursor: pointer !important;
+        background-color: #fff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        min-height: 42px !important;
+        font-size: 0.9rem !important;
+        color: #495057 !important;
+        user-select: none !important;
+    }
+
+    .skills-dropdown-container .dropdown-check-list .anchor::after {
+        content: "▼" !important;
+        font-size: 12px !important;
+        color: #6c757d !important;
+        transition: transform 0.3s ease !important;
+    }
+
+    .skills-dropdown-container .dropdown-check-list.active .anchor::after {
+        transform: rotate(180deg) !important;
+    }
+
+    .skills-dropdown-container .dropdown-check-list .anchor:hover {
+        background-color: #f8f9fa !important;
+    }
+
+    /* Dropdown Items */
+    .skills-dropdown-container .dropdown-items {
+        position: absolute !important;
+        top: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        background-color: #fff !important;
+        border: 1px solid #e0e6ed !important;
+        border-top: none !important;
+        border-radius: 0 0 8px 8px !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+        z-index: 10000 !important;
+        max-height: 250px !important;
+        overflow-y: auto !important;
+        display: none !important;
+    }
+
+    .skills-dropdown-container .dropdown-check-list.active .dropdown-items {
+        display: block !important;
+    }
+
+    .skills-dropdown-container .dropdown-item {
+        padding: 10px 15px !important;
+        border-bottom: 1px solid #f1f3f4 !important;
+        cursor: pointer !important;
+        transition: background-color 0.2s ease !important;
+        display: flex !important;
+        align-items: center !important;
+        font-size: 0.9rem !important;
+    }
+
+    .skills-dropdown-container .dropdown-item:last-child {
+        border-bottom: none !important;
+    }
+
+    .skills-dropdown-container .dropdown-item:hover {
+        background-color: #f8f9fa !important;
+    }
+
+    .skills-dropdown-container .dropdown-item input[type="checkbox"] {
+        margin-right: 10px !important;
+        cursor: pointer !important;
+        accent-color: #5e72e4 !important;
+    }
+
+    .skills-dropdown-container .dropdown-item label {
+        cursor: pointer !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+        font-size: 0.9rem !important;
+        color: #495057 !important;
+    }
+
+    /* Override any conflicting styles */
+    .skills-dropdown-container * {
+        box-sizing: border-box !important;
+    }
 </style>
 
 <div class="container">
@@ -81,7 +181,8 @@
 
         <form action="<?php echo e(route('internship.update', $internship->id)); ?>" method="POST">
             <?php echo csrf_field(); ?>
-            <?php echo method_field('PUT'); ?> <div class="row">
+            <?php echo method_field('PUT'); ?>
+            <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
                         <label for="title" class="form-label">Internship Title</label>
@@ -163,9 +264,125 @@
                 <textarea class="form-control" id="responsibilities" name="responsibilities" rows="4" placeholder="List the key responsibilities of the intern." required><?php echo e(old('responsibilities', $internship->responsibilities)); ?></textarea>
             </div>
             
+            
+            <div class="mb-3">
+                <label class="form-label">Skills Required</label>
+                <div class="skills-dropdown-container">
+                    <div id="skillsDropdown" class="dropdown-check-list">
+                        <div class="anchor">
+                            <span id="dropdownText">Select Skills</span>
+                        </div>
+                        <div class="dropdown-items">
+                            <?php $__currentLoopData = $skills; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $skill): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <div class="dropdown-item">
+                                    <label>
+                                        <input type="checkbox" name="skills[]" value="<?php echo e($skill->id); ?>" 
+                                               <?php echo e(in_array($skill->id, $internship->skills->pluck('id')->toArray()) ? 'checked' : ''); ?>>
+                                        <?php echo e($skill->name); ?>
+
+                                    </label>
+                                </div>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
             <button type="submit" class="btn btn-primary">Update Internship</button>
         </form>
     </div>
 </div>
+<?php $__env->stopSection(); ?>
+
+<?php $__env->startSection('scripts'); ?>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Initializing skills dropdown...');
+    
+    const dropdown = document.getElementById('skillsDropdown');
+    const anchor = dropdown.querySelector('.anchor');
+    const dropdownText = document.getElementById('dropdownText');
+    const dropdownItems = dropdown.querySelector('.dropdown-items');
+    const checkboxes = dropdownItems.querySelectorAll('input[type="checkbox"]');
+    
+    // Check if all elements are found
+    if (!dropdown || !anchor || !dropdownText || !dropdownItems) {
+        console.error('Dropdown elements not found!');
+        return;
+    }
+    
+    console.log('All dropdown elements found successfully');
+    
+    // Function to update the display text
+    function updateDropdownText() {
+        const checkedBoxes = Array.from(checkboxes).filter(cb => cb.checked);
+        
+        if (checkedBoxes.length === 0) {
+            dropdownText.textContent = 'Select Skills';
+        } else if (checkedBoxes.length === 1) {
+            const skillName = checkedBoxes[0].parentElement.textContent.trim();
+            dropdownText.textContent = skillName;
+        } else {
+            dropdownText.textContent = `${checkedBoxes.length} skills selected`;
+        }
+    }
+    
+    // Initialize the text on page load
+    updateDropdownText();
+    
+    // Toggle dropdown on anchor click
+    anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        console.log('Anchor clicked - toggling dropdown');
+        dropdown.classList.toggle('active');
+        
+        // Close other dropdowns if any
+        document.querySelectorAll('.dropdown-check-list.active').forEach(function(otherDropdown) {
+            if (otherDropdown !== dropdown) {
+                otherDropdown.classList.remove('active');
+            }
+        });
+    });
+    
+    // Handle checkbox changes
+    checkboxes.forEach(function(checkbox) {
+        checkbox.addEventListener('change', function() {
+            console.log(`Checkbox ${this.value} changed to ${this.checked}`);
+            updateDropdownText();
+        });
+    });
+    
+    // Prevent dropdown from closing when clicking inside
+    dropdownItems.addEventListener('click', function(e) {
+        e.stopPropagation();
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!dropdown.contains(e.target)) {
+            dropdown.classList.remove('active');
+        }
+    });
+    
+    // Keyboard support
+    anchor.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            anchor.click();
+        }
+    });
+    
+    // Escape key to close
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && dropdown.classList.contains('active')) {
+            dropdown.classList.remove('active');
+        }
+    });
+    
+    console.log('Skills dropdown initialized successfully');
+});
+</script>
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('layouts.adminMain', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH D:\Docs-backup\ims\resources\views/admin/edit.blade.php ENDPATH**/ ?>

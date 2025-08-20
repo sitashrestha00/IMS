@@ -9,8 +9,21 @@
 
 <div class="bg-gray-50 min-h-screen pt-20">
     <div class="container mx-auto px-4 md:px-8">
+        {{-- Tabs Section --}}
+        <div class="flex border-b border-gray-200 mb-6">
+            <a href="{{ route('internships.recommended') }}" class="py-2 px-4 text-sm font-medium border-b-2 {{ request()->routeIs('internships.recommended') ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
+                For You
+            </a>
+            <a href="{{ route('internships.skill_based_matches') }}" class="py-2 px-4 text-sm font-medium border-b-2 {{ request()->routeIs('internships.skill_based_matches') ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
+                For Your Skills
+            </a>
+        </div>
+        
         <div class="flex justify-between items-center mb-6">
-            <h4 class="text-2xl font-extrabold text-gray-900">Recommended jobs <span class="text-gray-500 font-normal">({{ $internships->total() }})</span></h4>
+            <h4 class="text-2xl font-extrabold text-gray-900">
+                Recommended jobs 
+                <span class="text-gray-500 font-normal">({{ $internships->total() }})</span>
+            </h4>
             <div class="flex items-center gap-2 text-sm text-gray-500">
                 <span>Sort by:</span>
                 <select name="sort_by" id="sort-by" class="border rounded-lg p-1 text-sm bg-gray-100">
