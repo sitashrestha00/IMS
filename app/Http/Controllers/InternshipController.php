@@ -370,39 +370,39 @@ public function toggleSave(Internship $internship)
     public function update(Request $request, $id)
     {
         // Validate the form inputs
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'company_name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'short_description' => 'required|string',
-            'deadline' => 'required|date',
-            'location' => 'required|string|max:255',
-            'work_type' => 'required|string|in:Remote,Onsite',
-            'job_type' => 'required|string|in:Full Time,Part Time',
-            'duration' => 'required|string|max:100',
-            'salary' => 'nullable|string|max:100',
-            'job_description' => 'required|string',
-            'responsibilities' => 'required|string',
-            'skills' => 'required|array', // Validate the skills array
-            'skills.*' => 'exists:skills,id', 
-            // 'category' => 'required|string',
-        ]);
+       $validatedData = $request->validate([
+        'title' => 'required|string|max:255',
+        'company_name' => 'required|string|max:255',
+        'email' => 'required|email|max:255',
+        'short_description' => 'required|string',
+        'deadline' => 'required|date',
+        'location' => 'required|string|max:255',
+        'work_type' => 'required|string|in:Remote,Onsite',
+        'job_type' => 'required|string|in:Full Time,Part Time',
+        'duration' => 'required|string|max:100',
+        'salary' => 'nullable|string|max:100',
+        'job_description' => 'required|string',
+        'responsibilities' => 'required|string',
+        'skills' => 'required|array', // Validate the skills array
+        'skills.*' => 'exists:skills,id', 
+        // 'category' => 'required|string',
+    ]);
 
+    // Now, $validatedData is defined and can be used inside the closure.
+    DB::transaction(function () use ($validatedData, $id) {
         // Find the internship by ID
-        DB::transaction(function () use ($validatedData, $id) {
-            // Find the internship by ID
-            $internship = Internship::findOrFail($id);
+        $internship = Internship::findOrFail($id);
 
-            // Update the internship data
-            $internship->update($validatedData);
+        // Update the internship data
+        $internship->update($validatedData);
 
-            // Sync the selected skills with the internship
-            $internship->skills()->sync($validatedData['skills']);
-        });
+        // Sync the selected skills with the internship
+        $internship->skills()->sync($validatedData['skills']);
+    });
 
-        // Redirect back to the admin dashboard or a confirmation page
-        return redirect()->route('admin.index')->with('success', 'Internship updated successfully!');
-    }
+    // Redirect back to the admin dashboard or a confirmation page
+    return redirect()->route('admin.index')->with('success', 'Internship updated successfully!');
+}
 
     //Delete internshipsS
     public function destroy($id)
