@@ -7425,3 +7425,20 @@ Stack trace:
 #48 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\resources\\server.php(23): require_once('D:\\\\Docs-backup\\\\...')
 #49 {main}
 "} 
+[2025-08-20 18:21:53] local.ERROR: rename(D:\Docs-backup\ims\bootstrap\cache\pac9901.tmp,D:\Docs-backup\ims\bootstrap\cache/packages.php): Access is denied (code: 5) {"exception":"[object] (ErrorException(code: 0): rename(D:\\Docs-backup\\ims\\bootstrap\\cache\\pac9901.tmp,D:\\Docs-backup\\ims\\bootstrap\\cache/packages.php): Access is denied (code: 5) at D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Filesystem\\Filesystem.php:233)
+[stacktrace]
+#0 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Bootstrap\\HandleExceptions.php(256): Illuminate\\Foundation\\Bootstrap\\HandleExceptions->handleError(2, 'rename(D:\\\\Docs-...', 'D:\\\\Docs-backup\\\\...', 233)
+#1 [internal function]: Illuminate\\Foundation\\Bootstrap\\HandleExceptions->Illuminate\\Foundation\\Bootstrap\\{closure}(2, 'rename(D:\\\\Docs-...', 'D:\\\\Docs-backup\\\\...', 233)
+#2 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Filesystem\\Filesystem.php(233): rename('D:\\\\Docs-backup\\\\...', 'D:\\\\Docs-backup\\\\...')
+#3 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\PackageManifest.php(181): Illuminate\\Filesystem\\Filesystem->replace('D:\\\\Docs-backup\\\\...', '<?php return ar...')
+#4 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\PackageManifest.php(131): Illuminate\\Foundation\\PackageManifest->write(Array)
+#5 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\PackageManifest.php(107): Illuminate\\Foundation\\PackageManifest->build()
+#6 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\PackageManifest.php(90): Illuminate\\Foundation\\PackageManifest->getManifest()
+#7 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\PackageManifest.php(79): Illuminate\\Foundation\\PackageManifest->config('aliases')
+#8 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Bootstrap\\RegisterFacades.php(26): Illuminate\\Foundation\\PackageManifest->aliases()
+#9 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Application.php(316): Illuminate\\Foundation\\Bootstrap\\RegisterFacades->bootstrap(Object(Illuminate\\Foundation\\Application))
+#10 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(470): Illuminate\\Foundation\\Application->bootstrapWith(Array)
+#11 D:\\Docs-backup\\ims\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(194): Illuminate\\Foundation\\Console\\Kernel->bootstrap()
+#12 Command line code(1): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#13 {main}
+"} 

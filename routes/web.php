@@ -51,7 +51,8 @@ Route::middleware([AdminMiddleware::class])->group(function () {
 //public route to search internships
 Route::get('/search-internships', [InternshipController::class, 'showRecommendedInternships'])->name('search.internships');
 
-
+    Route::get('/search-internships/all', [InternshipController::class, 'recommended'])->name('internships.recommended');
+Route::get('/search-internships/skillBased', [InternshipController::class, 'skillBasedMatches'])->name('internships.skill_based_matches');
 //for auth
 
 Route::middleware([UserMiddleware::class])->group(function () {
@@ -69,12 +70,9 @@ Route::middleware([UserMiddleware::class])->group(function () {
     Route::post('/my-skills', [UserSkillController::class, 'update'])->name('user.skills.update');
 
 
-    Route::get('/internships/recommended', [InternshipController::class, 'showRecommendedInternships'])
-    ->name('internships.recommended');
 
-// This new route will show internships based on the user's skills
-    Route::get('/internships/skill-matches', [InternshipController::class, 'showSkillBasedInternships'])
-    ->name('internships.skill_based_matches');
+
+
 
 
 

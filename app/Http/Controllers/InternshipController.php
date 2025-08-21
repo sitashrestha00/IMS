@@ -207,6 +207,103 @@ public function showSkillBasedInternships()
     ]);
 }
 
+    public function recommended(Request $request)
+    {
+        // Start a query on the Internship model
+        $query = Internship::with('skills');
+
+        // Apply sorting based on the 'sort_by' query parameter
+        if ($request->query('sort_by') === 'oldest') {
+            $query->orderBy('created_at', 'asc');
+        } else {
+            // Default to 'latest'
+            $query->orderBy('created_at', 'desc');
+        }
+
+        // Apply filter for job types if present
+        if ($request->filled('job_types')) {
+            $query->whereIn('job_type', $request->job_types);
+        }
+
+        // Apply filter for work types if present
+        if ($request->filled('work_types')) {
+            $query->whereIn('work_type', $request->work_types);
+        }
+
+        // Paginate the results with 12 items per page
+        $internships = $query->paginate(12);
+
+        // Get the list of saved internship IDs for the current user, if logged in
+        $savedInternshipIds = Auth::check() ? Auth::user()->savedInternships()->pluck('internship_id')->toArray() : [];
+
+        // Return the view with the data
+        return view('internships', compact('internships', 'savedInternshipIds'));
+    }
+
+
+
+
+
+
+     public function skillBasedMatches(Request $request)
+    {
+        $user = Auth::user();
+
+        // If the user is not logged in or has no skills, return an empty paginator
+        if (!$user || $user->skills->isEmpty()) {
+            $internships = new LengthAwarePaginator([], 0, 12, 1, ['path' => $request->url()]);
+            $savedInternshipIds = [];
+            return view('internships', compact('internships', 'savedInternshipIds'));
+        }
+
+        // Get the IDs of the user's skills
+        $userSkillIds = $user->skills->pluck('id')->toArray();
+
+        // Start a query on the Internship model
+        $query = Internship::whereHas('skills', function ($query) use ($userSkillIds) {
+            $query->whereIn('skills.id', $userSkillIds);
+        })->with('skills');
+
+        // Apply sorting based on the 'sort_by' query parameter
+        if ($request->query('sort_by') === 'oldest') {
+            $query->orderBy('created_at', 'asc');
+        } else {
+            // Default to 'latest'
+            $query->orderBy('created_at', 'desc');
+        }
+
+        // Apply filter for job types if present
+        if ($request->filled('job_types')) {
+            $query->whereIn('job_type', $request->job_types);
+        }
+
+        // Apply filter for work types if present
+        if ($request->filled('work_types')) {
+            $query->whereIn('work_type', $request->work_types);
+        }
+
+        $internships = $query->paginate(12);
+        
+        // Get the list of saved internship IDs for the current user, if logged in
+        $savedInternshipIds = Auth::check() ? Auth::user()->savedInternships()->pluck('internship_id')->toArray() : [];
+
+        return view('internships', compact('internships', 'savedInternshipIds'));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
    
@@ -418,26 +515,34 @@ public function toggleSave(Internship $internship)
     }
 
     //SUBMIT CV
-    public function applyWithCv(Request $request, $id)
-    {
+   public function applyWithCv(Request $request, $id)
+{
+    try {
         // Validate the file
         $request->validate([
-            'cv' => 'required|mimes:pdf,doc,docx|max:2048',  // Allow only PDF, DOC, DOCX files
+            'cv' => 'required|mimes:pdf,doc,docx|max:2048',
         ]);
 
-        // Get the internship
         $internship = Internship::findOrFail($id);
-
-        // Get the current authenticated user
         $user = Auth::user();
+
+        // Check if user has already applied
+        $existingApplication = Application::where('internship_id', $internship->id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($existingApplication) {
+            if ($request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'You have already applied for this internship!'], 400);
+            }
+            return redirect()->back()->with('error', 'You have already applied for this internship!');
+        }
 
         // Handle the CV file upload
         if ($request->hasFile('cv')) {
             $file = $request->file('cv');
             $fileName = time() . '_' . $file->getClientOriginalName();
-            $filePath = $file->storeAs('cvs', $fileName, 'public'); // Store in 'public/cvs' directory
-
-            
+            $filePath = $file->storeAs('cvs', $fileName, 'public');
 
             // Store the application in the database
             Application::create([
@@ -446,11 +551,27 @@ public function toggleSave(Internship $internship)
                 'cv' => $filePath,
             ]);
 
+            if ($request->ajax()) {
+                return response()->json(['success' => true, 'message' => 'Application submitted successfully!']);
+            }
+
             return redirect()->back()->with('success', 'Application submitted successfully!');
         }
 
+        if ($request->ajax()) {
+            return response()->json(['success' => false, 'message' => 'CV upload failed!'], 400);
+        }
+
         return redirect()->back()->with('error', 'CV upload failed!');
+        
+    } catch (\Exception $e) {
+        if ($request->ajax()) {
+            return response()->json(['success' => false, 'message' => 'An error occurred: ' . $e->getMessage()], 500);
+        }
+        
+        return redirect()->back()->with('error', 'An error occurred while submitting your application.');
     }
+}
 
     //VIEW MY APPLICATION
     public function myApplications()

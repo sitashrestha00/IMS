@@ -7,21 +7,20 @@
     $colors = ['#fffbeb', '#ecfdf5', '#f5f3ff', '#f0f9ff', '#fff1f2', '#f0fdfa'];
 @endphp
 
-<div class="bg-gray-50 min-h-screen pt-20">
+<div class="bg-white min-h-screen pt-20">
     <div class="container mx-auto px-4 md:px-8">
         {{-- Tabs Section --}}
-        <div class="flex border-b border-gray-200 mb-6">
-            <a href="{{ route('internships.recommended') }}" class="py-2 px-4 text-sm font-medium border-b-2 {{ request()->routeIs('internships.recommended') ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
-                For You
-            </a>
-            <a href="{{ route('internships.skill_based_matches') }}" class="py-2 px-4 text-sm font-medium border-b-2 {{ request()->routeIs('internships.skill_based_matches') ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700' }}">
-                For Your Skills
-            </a>
-        </div>
-        
-        <div class="flex justify-between items-center mb-6">
-            <h4 class="text-2xl font-extrabold text-gray-900">
-                Recommended jobs 
+        <div class="flex border-b border-white mb-0  justify-center">
+    <a href="{{ route('internships.recommended') }}" class="py-2 px-4 text-sm font-medium{{ request()->routeIs('internships.recommended') ? 'text-black' :  'hover:text-gray-700' }}">
+        For You
+    </a>
+    <a href="{{ route('internships.skill_based_matches') }}" class="py-2 px-4 text-sm font-medium  {{ request()->routeIs('internships.skill_based_matches') ? : 'text-black hover:text-gray-700' }}">
+        For Your Skills
+    </a>
+</div> 
+        <div class="flex justify-between items-center mb-2">
+            <h4 class="text-xl font-bold text-gray-900">
+                Recommended Internships
                 <span class="text-gray-500 font-normal">({{ $internships->total() }})</span>
             </h4>
             <div class="flex items-center gap-2 text-sm text-gray-500">
@@ -36,7 +35,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {{-- Sidebar --}}
             <aside class="lg:col-span-3">
-                <form id="filter-form" action="{{ route('search.internships') }}" method="GET" class="bg-white p-6 rounded-2xl shadow-md">
+                <form id="filter-form" action="{{ request()->routeIs('internships.skill_based_matches') ? route('internships.skill_based_matches') : route('internships.recommended') }}" method="GET" class="bg-white p-6 rounded-2xl shadow-md">
                     <h3 class="font-bold text-lg mb-4 text-gray-900">Filters</h3>
                     
                     {{-- Working schedule Filter --}}
@@ -72,9 +71,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @forelse($internships as $index => $internship)
                         @php
-                            // Check if the deadline has passed
                             $isExpired = \Carbon\Carbon::parse($internship->deadline)->isPast();
-                            // Cycle through the colors array for each card
                             $color = $colors[$index % count($colors)];
                         @endphp
 
@@ -113,28 +110,27 @@
                             </div>
 
                             {{-- Red banner for expired cards --}}
-                    @if($isExpired)
-                    <div class="flex items-center gap-2 px-4 py-2 bg-red-100 text-red-700 font-medium rounded-full text-xs">
-                       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                       <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                       </svg>
-                      <span>No longer accepting Applicants</span>
-                    </div>
-                        @endif
+                            @if($isExpired)
+                            <div class="flex items-center gap-2 px-4 py-2 bg-red-100 text-red-700 font-medium rounded-full text-xs">
+                               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                               <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                               </svg>
+                             <span>No longer accepting Applicants</span>
+                            </div>
+                            @endif
                             
                             {{-- Bottom Section: Salary and Details Button --}}
-                           <div class="flex items-center justify-between mt-0 pt-3 border-t border-gray-200">
-    <p class="text-sm font-semibold text-gray-700">Salary: Rs.{{ $internship->salary }}</p>
-   
-    <a href="{{ route('internship.more', $internship->id) }}?color={{ ltrim($color, '#') }}" class="inline-block text-center bg-gray-900 text-white font-semibold px-3 py-1 rounded-xl text-xs hover:bg-gray-800 transition-colors">
-        Details
-    </a>
-</div>
+                           <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-200">
+                                <p class="text-sm font-semibold text-gray-700">Salary: Rs.{{ $internship->salary }}</p>
+                                <a href="{{ route('internship.more', $internship->id) }}?color={{ ltrim($color, '#') }}" class="inline-block text-center bg-gray-900 text-white font-semibold px-3 py-1 rounded-xl text-xs hover:bg-gray-800 transition-colors">
+                                    Details
+                                </a>
+                           </div>
 
                             {{-- Company Logo at the top right --}}
-                            <div class="absolute top-20 right-6 h-10 w-10 bg-white rounded-full shadow-md flex items-center justify-center text-gray-700 font-bold text-sm">
+                            {{-- <div class="absolute top-4 right-4 h-10 w-10 bg-white rounded-full shadow-md flex items-center justify-center text-gray-700 font-bold text-sm">
                                 {{ substr($internship->company_name ?? 'C', 0, 1) }}
-                            </div>
+                            </div> --}}
                         </div>
                     @empty
                         <div class="lg:col-span-3 bg-white rounded-lg shadow-sm p-8 text-center">
@@ -159,7 +155,8 @@
 document.addEventListener('DOMContentLoaded', function () {
     const filterForm = document.getElementById('filter-form');
     const sortBySelect = document.getElementById('sort-by');
-    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : null;
     
     document.body.addEventListener('click', function(event) {
         const saveButton = event.target.closest('.save-btn');

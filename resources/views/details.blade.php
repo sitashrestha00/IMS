@@ -74,7 +74,6 @@
         box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
 
-
     .internship-details-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -164,7 +163,6 @@
         background-color: #fe4066;
         border-color: #fe4066;
         cursor: not-allowed;
-        
     }
 
     /* --- 3D Card Style for Recommendations --- */
@@ -260,7 +258,30 @@
         pointer-events: none;
         z-index: 1051; /* Higher than modal backdrop */
     }
+    
+    /* New styles for skills section */
+    .skills-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 15px;
+    }
+    .skill-bubble {
+        background-color: #cfe2ff; /* Light blue color */
+        color: #084298;
+        padding: 6px 12px;
+        border-radius: 16px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
 
+    /* Loading spinner */
+    .spinner-border-sm {
+        width: 1rem;
+        height: 1rem;
+    }
+    
 </style>
 
 <canvas id="confetti-canvas"></canvas>
@@ -314,17 +335,28 @@
                     @if($isDeadlinePassed)
                         <div class="mb-3">
                             <span class="badge badge-danger application-status-pill">
-                               ⛔ No longer accepting applications
+                                ⛔ No longer accepting applications
                             </span>
                         </div>
                     @else
                         <div class="mb-3">
                             <span class="badge badge-success application-status-pill" style="background-color: #28a745;">
-                                ☑️Actively reviewing applicants
+                                 ☑️Actively reviewing applicants
                             </span>
                         </div>
                     @endif
 
+                    {{-- Skills Required Section --}}
+                    <div>
+                        <h4 class="section-title">Skills Required</h4>
+                        <div class="skills-container">
+                            @forelse($internship->skills as $skill)
+                                <span class="skill-bubble">{{ $skill->name }}</span>
+                            @empty
+                                <p class="text-secondary" style="font-size: 0.9rem;">No specific skills listed.</p>
+                            @endforelse
+                        </div>
+                    </div>
 
                     <div>
                         <h4 class="section-title">Job Description</h4>
@@ -390,6 +422,7 @@
     </div>
 </div>
 
+<!-- CV Upload Modal -->
 <div class="modal fade" id="applyWithCvModal" tabindex="-1" role="dialog" aria-labelledby="applyWithCvLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -405,17 +438,22 @@
                     <div class="form-group">
                         <label for="cv">Upload Your CV (PDF, DOC, DOCX):</label>
                         <div class="custom-file">
-                             <input type="file" name="cv" id="cv" class="custom-file-input" required>
+                             <input type="file" name="cv" id="cv" class="custom-file-input" required accept=".pdf,.doc,.docx">
                              <label class="custom-file-label" for="cv">Choose file...</label>
                         </div>
+                        <small class="form-text text-muted">Maximum file size: 2MB</small>
                     </div>
-                    <button type="submit" class="btn btn-success btn-block mt-4">Submit Application</button>
+                    <button type="submit" class="btn btn-success btn-block mt-4" id="submitBtn">
+                        <span id="submitText">Submit Application</span>
+                        <span id="submitSpinner" class="spinner-border spinner-border-sm ml-2" role="status" style="display: none;"></span>
+                    </button>
                 </form>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Success Modal -->
 <div class="modal fade" id="applicationSuccessModal" tabindex="-1" role="dialog" aria-labelledby="applicationSuccessLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -431,7 +469,23 @@
     </div>
 </div>
 
+<!-- Error Modal -->
+<div class="modal fade" id="applicationErrorModal" tabindex="-1" role="dialog" aria-labelledby="applicationErrorLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3">
+                    <i class="fas fa-exclamation-circle text-danger" style="font-size: 4rem;"></i>
+                </div>
+                <h5 class="modal-title mb-3" id="applicationErrorLabel">Application Failed</h5>
+                <p class="text-muted" id="errorMessage">Something went wrong. Please try again.</p>
+                <button type="button" class="btn btn-primary mt-2" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 
+<!-- Scripts -->
 <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.0.6/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
@@ -439,61 +493,126 @@
 
 <script>
 $(document).ready(function() {
+    // Show success message if redirected after successful application
+    @if(session('success'))
+        showSuccessModal();
+    @endif
+
+    // Show error message if there was an error
+    @if(session('error'))
+        showErrorModal("{{ session('error') }}");
+    @endif
+
     // Script to show the file name in the custom file input
-    if($('.custom-file-input').length) {
-        $('.custom-file-input').on('change', function(e) {
-            var fileName = e.target.files[0].name;
-            $(this).next('.custom-file-label').html(fileName);
-        });
-    }
+    $('.custom-file-input').on('change', function(e) {
+        var fileName = e.target.files[0] ? e.target.files[0].name : 'Choose file...';
+        $(this).next('.custom-file-label').html(fileName);
+    });
 
-    // Script to handle form submission and show success modal
-    if($('#cvUploadForm').length) {
-        $('#cvUploadForm').on('submit', function(e) {
-            e.preventDefault(); // Prevent the default form submission for now
-
-            var form = this;
-
-            // Hide the CV upload modal
-            $('#applyWithCvModal').modal('hide');
-
-            // Show the success modal after a brief delay
-            setTimeout(function() {
-                $('#applicationSuccessModal').modal('show');
+    // Script to handle form submission via AJAX
+    $('#cvUploadForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        var form = this;
+        var formData = new FormData(form);
+        
+        // Show loading state
+        $('#submitBtn').prop('disabled', true);
+        $('#submitText').text('Submitting...');
+        $('#submitSpinner').show();
+        
+        // Hide the CV upload modal
+        $('#applyWithCvModal').modal('hide');
+        
+        // Submit the form via AJAX
+        $.ajax({
+            url: $(form).attr('action'),
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                if (response.success) {
+                    showSuccessModal();
+                } else {
+                    showErrorModal(response.message || 'Application failed. Please try again.');
+                }
+            },
+            error: function(xhr, status, error) {
+                var errorMessage = 'Error submitting application. Please try again.';
                 
-                // --- Celebration Effect ---
-                var myCanvas = document.getElementById('confetti-canvas');
-                var myConfetti = confetti.create(myCanvas, {
-                    resize: true,
-                    useWorker: true
-                });
-                myConfetti({
-                    particleCount: 150,
-                    spread: 180,
-                    origin: { y: 0.6 }
-                });
-                // --- End Celebration Effect ---
-
-                // Change the "Apply with CV" button to "Applied"
-                const applyBtn = $('#applyWithCvBtn');
-                applyBtn.html('<i class="fas fa-check mr-2"></i> Applied');
-                applyBtn.removeClass('btn-success').addClass('applied').prop('disabled', true);
-                applyBtn.css('pointer-events', 'none');
-
-                // Hide the "Apply via Email" button
-                $('#applyViaEmailBtn').hide();
-
-            }, 500);
-
-            // IMPORTANT: In a real-world scenario, you would likely use AJAX to submit the form
-            // and only show the success modal upon a successful response from the server.
-            // For this implementation, we will proceed with the actual form submission
-            // after a delay, allowing the user to see the confirmation.
-            setTimeout(function() {
-                form.submit();
-            }, 3000); // Submits the form after 3 seconds
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMessage = xhr.responseJSON.message;
+                } else if (xhr.responseJSON && xhr.responseJSON.errors) {
+                    var errors = xhr.responseJSON.errors;
+                    errorMessage = Object.values(errors).flat().join(', ');
+                }
+                
+                showErrorModal(errorMessage);
+                
+                // Reset form state and show modal again
+                resetFormState();
+                $('#applyWithCvModal').modal('show');
+            }
         });
+    });
+
+    function showSuccessModal() {
+        // Show the success modal
+        $('#applicationSuccessModal').modal('show');
+        
+        // --- Celebration Effect ---
+        var myCanvas = document.getElementById('confetti-canvas');
+        if (myCanvas && window.confetti) {
+            var myConfetti = confetti.create(myCanvas, {
+                resize: true,
+                useWorker: true
+            });
+            myConfetti({
+                particleCount: 150,
+                spread: 180,
+                origin: { y: 0.6 }
+            });
+        }
+        // --- End Celebration Effect ---
+
+        // Change the "Apply with CV" button to "Applied"
+        const applyBtn = $('#applyWithCvBtn');
+        applyBtn.html('<i class="fas fa-check mr-2"></i> Applied');
+        applyBtn.removeClass('btn-success').addClass('applied').prop('disabled', true);
+        applyBtn.css('pointer-events', 'none');
+        applyBtn.off('click'); // Remove click handler
+
+        // Hide the "Apply via Email" button
+        $('#applyViaEmailBtn').hide();
     }
+
+    function showErrorModal(message) {
+        $('#errorMessage').text(message);
+        $('#applicationErrorModal').modal('show');
+    }
+
+    function resetFormState() {
+        $('#submitBtn').prop('disabled', false);
+        $('#submitText').text('Submit Application');
+        $('#submitSpinner').hide();
+    }
+
+    // Reset form state when modal is shown
+    $('#applyWithCvModal').on('show.bs.modal', function() {
+        resetFormState();
+    });
+
+    // Reset file input when modal is hidden
+    $('#applyWithCvModal').on('hidden.bs.modal', function() {
+        $('#cv').val('');
+        $('.custom-file-label').html('Choose file...');
+        resetFormState();
+    });
 });
 </script>
+
 @endsection
