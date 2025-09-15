@@ -77,14 +77,15 @@ Route::middleware([UserMiddleware::class])->group(function () {
 
 
     //for nav bar
-    Route::get('/form', [InternshipController::class, 'view'])->name('form.view');
-    Route::get('/about', [InternshipController::class, 'about'])->name('about.view');
-    Route::get('/contact', [InternshipController::class, 'contact'])->name('contact.view');
+    
     
     //for footer
     Route::get('/community', [InternshipController::class, 'community'])->name('community.view');
     Route::get('/services', [InternshipController::class, 'services'])->name('services.view');
 });
+Route::get('/form', [InternshipController::class, 'view'])->name('form.view');
+    Route::get('/about', [InternshipController::class, 'about'])->name('about.view');
+    Route::get('/contact', [InternshipController::class, 'contact'])->name('contact.view');
 
 //for saved internships
 Route::post('/internships/{internship}/save', [InternshipController::class, 'toggleSave'])

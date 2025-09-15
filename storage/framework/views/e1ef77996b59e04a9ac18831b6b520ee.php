@@ -86,7 +86,7 @@
                     <div class="hidden lg:flex lg:gap-x-8">
                         <a href="<?php echo e(url('/')); ?>" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">Home</a>
                         <a href="<?php echo e(url('/search-internships')); ?>" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">Internships</a>
-                        <a href="#" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">About us</a>
+                        <a href="<?php echo e(route('about.view')); ?>" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">About us</a>
                         <a href="#" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">Contact Us</a>
                     </div>
                     <div class="flex flex-1 justify-end items-center gap-x-4">
@@ -191,11 +191,11 @@
                             
                             <div class="p-6 bg-gray-50 border-t border-gray-200">
                                 <?php if(auth()->guard()->guest()): ?>
-                                    <a href="<?php echo e(route('login')); ?>" class="block text-center bg-blue-500 text-white font-bold py-3 rounded-lg hover:bg-blue-600 transition-colors duration-300">
+                                    <a href="<?php echo e(route('login')); ?>" class="block text-center bg-black text-white font-bold py-3 rounded-lg hover:bg-blue-600 transition-colors duration-300">
                                         View Details
                                     </a>
                                 <?php else: ?>
-                                    <a href="<?php echo e(route('internship.more', $internship->id)); ?>" class="block text-center bg-blue-500 text-white font-bold py-3 rounded-lg hover:bg-blue-600 transition-colors duration-300">
+                                    <a href="<?php echo e(route('internship.more', $internship->id)); ?>" class="block text-center bg-black text-white font-bold py-3 rounded-lg hover:bg-blue-600 transition-colors duration-300">
                                         View Details
                                     </a>
                                 <?php endif; ?>

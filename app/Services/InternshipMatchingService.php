@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class InternshipMatchingService
 {
     /**
-     * Finds and ranks internships for a given user based on their skills.
+     * Finds and ranks internships for a given user based on their skills using Quick Sort Algorithm.
      *
      * @param User $user
      * @return \Illuminate\Support\Collection

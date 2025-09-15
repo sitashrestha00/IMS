@@ -6,17 +6,6 @@
                 <a href="{{ route('dashboard') }}" class="text-2xl font-bold text-indigo-600">Internship Nepal</a>
             </div>
 
-            <div class="hidden md:block flex-1 max-w-md mx-4">
-                <form class="relative" action="{{ route('dashboard') }}" method="GET">
-                    <input name="query" class="w-full pl-10 pr-4 py-2 border rounded-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" type="search" placeholder="Search for internships...">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
-                </form>
-            </div>
-
             <div class="flex items-center space-x-4">
                 @auth
                     @if(Auth::user()->role === 'user')
@@ -49,7 +38,7 @@
                             <span class="sr-only">Open user menu</span>
                             <div class="h-8 w-8 rounded-full flex items-center justify-center text-gray-600">
                                 <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
                             </div>
                         </button>

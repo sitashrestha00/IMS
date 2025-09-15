@@ -11,10 +11,10 @@
     <div class="container mx-auto px-4 md:px-8">
         
         <div class="flex border-b border-white mb-0  justify-center">
-    <a href="<?php echo e(route('internships.recommended')); ?>" class="py-2 px-4 text-sm font-medium<?php echo e(request()->routeIs('internships.recommended') ? 'text-black' :  'hover:text-gray-700'); ?>">
+    <a href="<?php echo e(route('internships.recommended')); ?>" class="py-2 px-4 text-sm font-large<?php echo e(request()->routeIs('internships.recommended') ? 'text-black' :  'hover:text-gray-700'); ?>">
         For You
     </a>
-    <a href="<?php echo e(route('internships.skill_based_matches')); ?>" class="py-2 px-4 text-sm font-medium  <?php echo e(request()->routeIs('internships.skill_based_matches') ? : 'text-black hover:text-gray-700'); ?>">
+    <a href="<?php echo e(route('internships.skill_based_matches')); ?>" class="py-2 px-4 text-sm font-large  <?php echo e(request()->routeIs('internships.skill_based_matches') ? : 'text-black hover:text-gray-700'); ?>">
         For Your Skills
     </a>
 </div> 
@@ -33,36 +33,29 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <aside class="lg:col-span-2">
+        <form id="filter-form" action="<?php echo e(request()->routeIs('internships.skill_based_matches') ? route('internships.skill_based_matches') : route('internships.recommended')); ?>" method="GET" class="bg-white p-6 rounded-2xl shadow-md">
+            <h3 class="font-bold text-lg mb-4 text-gray-900">Filters</h3>
             
-            <aside class="lg:col-span-3">
-                <form id="filter-form" action="<?php echo e(request()->routeIs('internships.skill_based_matches') ? route('internships.skill_based_matches') : route('internships.recommended')); ?>" method="GET" class="bg-white p-6 rounded-2xl shadow-md">
-                    <h3 class="font-bold text-lg mb-4 text-gray-900">Filters</h3>
+            
+            <div class="mb-6">
+                <h4 class="font-semibold text-base mb-3 text-gray-700">Working schedule</h4>
+                <div class="space-y-2">
+                    <?php $__currentLoopData = ['Full time', 'Part time']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $jobType): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <label class="flex items-center text-sm text-gray-600">
+                            <input type="checkbox" name="job_types[]" value="<?php echo e($jobType); ?>" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 filter-input" <?php echo e((is_array(request('job_types')) && in_array($jobType, request('job_types'))) ? 'checked' : ''); ?>>
+                            <span class="ml-3"><?php echo e($jobType); ?></span>
+                        </label>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </div>
+            </div>
+            
+        </form>
+    </aside>
                     
                     
-                    <div class="mb-6">
-                        <h4 class="font-semibold text-base mb-3 text-gray-700">Working schedule</h4>
-                        <div class="space-y-2">
-                            <?php $__currentLoopData = ['Full time', 'Part time', 'Internship', 'Project work', 'Volunteering']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $jobType): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <label class="flex items-center text-sm text-gray-600">
-                                    <input type="checkbox" name="job_types[]" value="<?php echo e($jobType); ?>" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 filter-input" <?php echo e((is_array(request('job_types')) && in_array($jobType, request('job_types'))) ? 'checked' : ''); ?>>
-                                    <span class="ml-3"><?php echo e($jobType); ?></span>
-                                </label>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </div>
-                    </div>
                     
-                    
-                    <div class="mb-6">
-                        <h4 class="font-semibold text-base mb-3 text-gray-700">Employment Type</h4>
-                        <div class="space-y-2">
-                            <?php $__currentLoopData = ['Full day', 'Flexible schedule', 'Shift work', 'Distant work', 'Shift method']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $workType): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <label class="flex items-center text-sm text-gray-600">
-                                    <input type="checkbox" name="work_types[]" value="<?php echo e($workType); ?>" class="h-4 w-4 text-indigo-600 border-gray-300 focus:ring-indigo-500 filter-input" <?php echo e((is_array(request('work_types')) && in_array($workType, request('work_types'))) ? 'checked' : ''); ?>>
-                                    <span class="ml-3"><?php echo e($workType); ?></span>
-                                </label>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </div>
-                    </div>
                 </form>
             </aside>
 

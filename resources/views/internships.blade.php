@@ -11,10 +11,10 @@
     <div class="container mx-auto px-4 md:px-8">
         {{-- Tabs Section --}}
         <div class="flex border-b border-white mb-0  justify-center">
-    <a href="{{ route('internships.recommended') }}" class="py-2 px-4 text-sm font-medium{{ request()->routeIs('internships.recommended') ? 'text-black' :  'hover:text-gray-700' }}">
+    <a href="{{ route('internships.recommended') }}" class="py-2 px-4 text-sm font-large{{ request()->routeIs('internships.recommended') ? 'text-black' :  'hover:text-gray-700' }}">
         For You
     </a>
-    <a href="{{ route('internships.skill_based_matches') }}" class="py-2 px-4 text-sm font-medium  {{ request()->routeIs('internships.skill_based_matches') ? : 'text-black hover:text-gray-700' }}">
+    <a href="{{ route('internships.skill_based_matches') }}" class="py-2 px-4 text-sm font-large  {{ request()->routeIs('internships.skill_based_matches') ? : 'text-black hover:text-gray-700' }}">
         For Your Skills
     </a>
 </div> 
@@ -33,26 +33,29 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {{-- Sidebar --}}
-            <aside class="lg:col-span-3">
-                <form id="filter-form" action="{{ request()->routeIs('internships.skill_based_matches') ? route('internships.skill_based_matches') : route('internships.recommended') }}" method="GET" class="bg-white p-6 rounded-2xl shadow-md">
-                    <h3 class="font-bold text-lg mb-4 text-gray-900">Filters</h3>
-                    
-                    {{-- Working schedule Filter --}}
-                    <div class="mb-6">
-                        <h4 class="font-semibold text-base mb-3 text-gray-700">Working schedule</h4>
-                        <div class="space-y-2">
-                            @foreach(['Full time', 'Part time', 'Internship', 'Project work', 'Volunteering'] as $jobType)
-                                <label class="flex items-center text-sm text-gray-600">
-                                    <input type="checkbox" name="job_types[]" value="{{ $jobType }}" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 filter-input" {{ (is_array(request('job_types')) && in_array($jobType, request('job_types'))) ? 'checked' : '' }}>
-                                    <span class="ml-3">{{ $jobType }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
+    {{-- Sidebar --}}
+    <aside class="lg:col-span-2">
+        <form id="filter-form" action="{{ request()->routeIs('internships.skill_based_matches') ? route('internships.skill_based_matches') : route('internships.recommended') }}" method="GET" class="bg-white p-6 rounded-2xl shadow-md">
+            <h3 class="font-bold text-lg mb-4 text-gray-900">Filters</h3>
+            
+            {{-- Working schedule Filter --}}
+            <div class="mb-6">
+                <h4 class="font-semibold text-base mb-3 text-gray-700">Working schedule</h4>
+                <div class="space-y-2">
+                    @foreach(['Full time', 'Part time'] as $jobType)
+                        <label class="flex items-center text-sm text-gray-600">
+                            <input type="checkbox" name="job_types[]" value="{{ $jobType }}" class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500 filter-input" {{ (is_array(request('job_types')) && in_array($jobType, request('job_types'))) ? 'checked' : '' }}>
+                            <span class="ml-3">{{ $jobType }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+            
+        </form>
+    </aside>
                     
                     {{-- Employment Type Filter --}}
-                    <div class="mb-6">
+                    {{-- <div class="mb-6">
                         <h4 class="font-semibold text-base mb-3 text-gray-700">Employment Type</h4>
                         <div class="space-y-2">
                             @foreach(['Full day', 'Flexible schedule', 'Shift work', 'Distant work', 'Shift method'] as $workType)
@@ -62,7 +65,7 @@
                                 </label>
                             @endforeach
                         </div>
-                    </div>
+                    </div> --}}
                 </form>
             </aside>
 
