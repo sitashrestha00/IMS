@@ -106,6 +106,14 @@
                         </a>
                     </p>
                 </div>
+
+                <div class="mt-4 text-center text-sm text-gray-500">
+                    <p>
+                        <a href="{{ route('company.register') }}" class="font-medium text-blue-600 hover:text-blue-500">
+                            Register as Company
+                        </a>
+                    </p>
+                </div>
             </main>
         </div>
 

@@ -40,6 +40,13 @@ class Internship extends Model
         return $this->belongsTo(User::class, 'admin_id');
     }
 
+    public function applications()
+{
+    // An internship can have many applications.
+    // The 'applications' table has an 'internship_id' foreign key.
+    return $this->hasMany(Application::class);
+}
+
     public function savedByUsers()
 {
     return $this->belongsToMany(User::class, 'saved_internships');

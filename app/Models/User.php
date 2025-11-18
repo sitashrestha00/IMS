@@ -22,6 +22,10 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'document_of_company',
+        'pan_number',
+        'contact_number', 
+        'status', 
     ];
 
     /**
@@ -61,6 +65,8 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Skill::class);
     }
+
+   
 
 
 }

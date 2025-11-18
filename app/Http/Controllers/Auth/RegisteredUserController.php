@@ -22,6 +22,20 @@ class RegisteredUserController extends Controller
         return view('auth.register');
     }
 
+
+
+ public function createCompany(): View
+    {
+        return view('auth.register-company'); // You will need to create this view
+    }
+
+
+
+
+
+
+
+
     /**
      * Handle an incoming registration request.
      *
@@ -34,7 +48,7 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => ['array'], // Validate that roles are provided
-            'role.*' => ['in:admin,user'], // Ensure valid roles (admin or user)
+            'role.*' => ['in:admin,user,superadmin'], // Ensure valid roles (admin or user)
         ]);
     
         // // Validate that only one role is selected
@@ -58,4 +72,59 @@ class RegisteredUserController extends Controller
         // Redirect all newly registered users to the user's home page
         return redirect()->route('search.internships');
     }
+
+
+ public function storeCompany(Request $request): RedirectResponse
+    {
+        // Define the path where company documents will be stored
+        $documentPath = 'public/company_documents';
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'contact_number' => ['nullable', 'string', 'max:20'],
+            // Added validation for pan_number
+            'pan_number' => ['nullable', 'string', 'max:50'], 
+            // Added validation for document_of_company (allowing PDF, images, etc.)
+            'document_of_company' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'], // Max 5MB
+        ]);
+
+        $documentFileName = null;
+
+        // Handle file upload for document_of_company
+        if ($request->hasFile('document_of_company')) {
+            $file = $request->file('document_of_company');
+            // Generate a unique file name
+            $documentFileName = time() . '_' . $file->getClientOriginalName();
+            // Store the file and get the file path
+            $file->storeAs($documentPath, $documentFileName);
+        }
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'contact_number' => $request->contact_number,
+            'pan_number' => $request->pan_number, // Store PAN number
+            'document_of_company' => $documentFileName, // Store the document file name
+            'role' => 'admin', // Explicitly assign the 'admin' role
+            'status' => 'pending', // Set status to 'pending'
+        ]);
+
+        event(new Registered($user));
+
+        return redirect()->route('login')->with('status', 'Company registration successful. Your account is pending approval.');
+    }
 }
+
+
+
+
+
+
+
+
+
+
+

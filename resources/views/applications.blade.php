@@ -47,10 +47,10 @@
         padding: 1rem 1.25rem;
     }
 
-    .application-card .card-header h5 {
+    .application-card .card-header h2 {
         margin: 0;
         font-weight: 600;
-        font-size: 1.1rem;
+        font-size: 1rem;
     }
 
     .application-card .card-body {
@@ -201,7 +201,7 @@
         <div class="no-applications-container">
             <i class="fas fa-file-alt"></i>
             <p>You haven't applied for any internships yet.</p>
-            <a href="{{ route('searchInternships') }}" class="btn btn-primary">Browse Internships</a>
+            {{-- <a href="{{ route('searchinternships') }}" class="btn btn-primary">Browse Internships</a> --}}
         </div>
     @else
         <div class="row">
@@ -230,8 +230,8 @@
 
                     <div class="card-header">
                         @if($application->internship)
-                            <h5>{{ $application->internship->title }}</h5>
-                        @else
+                            <h2>{{ $application->internship->title }}</h2>
+                        @else 
                             <h5>Internship Unavailable</h5>
                         @endif
                     </div>
@@ -255,12 +255,12 @@
                     </div>
                     <div class="card-footer">
                         @if($application->cv)
-                            <a href="{{ Storage::url($application->cv) }}" class="btn-details" target="_blank">
-                                View CV
-                                <span class="icon-circle">
-                                    <i class="fas fa-chevron-right"></i>
-                                </span>
-                            </a>
+                           <a href="{{ Storage::url($application->cv) }}" class="btn-details" target="_blank">
+                                        View CV
+                                        <span class="icon-circle">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </span>
+                                    </a>
                         @else
                             <p class="text-center text-muted mb-0">No CV Submitted</p>
                         @endif

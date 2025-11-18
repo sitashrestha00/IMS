@@ -11,6 +11,7 @@ use App\Models\Skill;
 use App\Services\PopularSearchService;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB; 
+use Illuminate\Pagination\LengthAwarePaginator;
 
 
 class InternshipController extends Controller
@@ -88,7 +89,7 @@ public function showSkillBasedInternships()
             'savedInternshipIds' => $savedInternshipIds,
             'savedInternshipsCount' => $savedInternshipsCount,
             'jobTypes' => $jobTypes,
-            'workTypes' => $workTypes,
+            'workTypes' => $workTypes, 
         ]);
     }
 
@@ -244,7 +245,7 @@ public function showSkillBasedInternships()
 
 
 
-
+//Using Merge Sort algorithm to show matching skill
      public function skillBasedMatches(Request $request)
     {
         $user = Auth::user();
@@ -264,7 +265,7 @@ public function showSkillBasedInternships()
             $query->whereIn('skills.id', $userSkillIds);
         })->with('skills');
 
-        // Apply sorting based on the 'sort_by' query parameter
+        // Apply Merge sorting algorithm to show based on the 'sort_by' query parameter
         if ($request->query('sort_by') === 'oldest') {
             $query->orderBy('created_at', 'asc');
         } else {
@@ -502,7 +503,7 @@ public function toggleSave(Internship $internship)
 }
 
     //Delete internshipsS
-    public function destroy($id)
+    public function destroy($id) 
     {
         // Find the internship by its ID
         $internship = Internship::findOrFail($id);
@@ -549,7 +550,7 @@ public function toggleSave(Internship $internship)
                 'internship_id' => $internship->id,
                 'user_id' => $user->id,
                 'cv' => $filePath,
-            ]);
+            ]); 
 
             if ($request->ajax()) {
                 return response()->json(['success' => true, 'message' => 'Application submitted successfully!']);
@@ -612,7 +613,7 @@ public function toggleSave(Internship $internship)
         // Handle sorting
         if ($request->has('sortBy')) {
             $sortBy = $request->get('sortBy');
-            if ($sortBy === 'created_at_desc') {
+            if ($sortBy === 'created_at_desc') { 
                 $query->orderBy('created_at', 'desc');
             } elseif ($sortBy === 'created_at_asc') {
                 $query->orderBy('created_at', 'asc');

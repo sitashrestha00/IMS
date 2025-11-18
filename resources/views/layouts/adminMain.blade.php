@@ -219,6 +219,7 @@
 
 <body class="hold-transition layout-top-nav" style="margin: 0; padding: 0;">
     @include('layouts.adminNavbar')
+    
 
     <div class="content-wrapper" style="padding-top: 1rem !important; margin-top: 0 !important;">
         <section class="content" style="padding-top: 0 !important; margin-top: 0 !important;">

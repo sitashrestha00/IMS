@@ -47,10 +47,10 @@
         padding: 1rem 1.25rem;
     }
 
-    .application-card .card-header h5 {
+    .application-card .card-header h2 {
         margin: 0;
         font-weight: 600;
-        font-size: 1.1rem;
+        font-size: 1rem;
     }
 
     .application-card .card-body {
@@ -201,7 +201,7 @@
         <div class="no-applications-container">
             <i class="fas fa-file-alt"></i>
             <p>You haven't applied for any internships yet.</p>
-            <a href="<?php echo e(route('searchInternships')); ?>" class="btn btn-primary">Browse Internships</a>
+            
         </div>
     <?php else: ?>
         <div class="row">
@@ -230,8 +230,8 @@
 
                     <div class="card-header">
                         <?php if($application->internship): ?>
-                            <h5><?php echo e($application->internship->title); ?></h5>
-                        <?php else: ?>
+                            <h2><?php echo e($application->internship->title); ?></h2>
+                        <?php else: ?> 
                             <h5>Internship Unavailable</h5>
                         <?php endif; ?>
                     </div>
@@ -255,12 +255,12 @@
                     </div>
                     <div class="card-footer">
                         <?php if($application->cv): ?>
-                            <a href="<?php echo e(Storage::url($application->cv)); ?>" class="btn-details" target="_blank">
-                                View CV
-                                <span class="icon-circle">
-                                    <i class="fas fa-chevron-right"></i>
-                                </span>
-                            </a>
+                           <a href="<?php echo e(Storage::url($application->cv)); ?>" class="btn-details" target="_blank">
+                                        View CV
+                                        <span class="icon-circle">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </span>
+                                    </a>
                         <?php else: ?>
                             <p class="text-center text-muted mb-0">No CV Submitted</p>
                         <?php endif; ?>

@@ -87,7 +87,7 @@
                         <a href="<?php echo e(url('/')); ?>" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">Home</a>
                         <a href="<?php echo e(url('/search-internships')); ?>" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">Internships</a>
                         <a href="<?php echo e(route('about.view')); ?>" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">About us</a>
-                        <a href="#" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">Contact Us</a>
+                        <a href="<?php echo e(route('contact.view')); ?>" class="text-base font-semibold leading-6 text-gray-300 hover:text-white">Contact Us</a>
                     </div>
                     <div class="flex flex-1 justify-end items-center gap-x-4">
                         <?php if(Route::has('login')): ?>
